@@ -1,53 +1,62 @@
 {%- liquid
   assign desktop_video = section.settings.film.sources | where: 'format', 'mp4' | first
   assign mobile_video = section.settings.film_mobile.sources | where: 'format', 'mp4' | first
-  assign desktop_poster = section.settings.poster | default: section.settings.film.preview_image
-  assign mobile_poster = section.settings.poster_mobile | default: section.settings.film_mobile.preview_image
+  assign poster = section.settings.poster | default: section.settings.film.preview_image
   assign drop = section.settings.collection | default: collections['launch-drop']
   assign shop_link = drop.url | default: '#LaunchCollection'
 -%}
 
 <section class="launch-hero launch-shell" aria-labelledby="LaunchTitle-{{ section.id }}">
-  <div class="launch-hero__heading">
-    <h1 id="LaunchTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
-  </div>
-  <div class="launch-hero__body">
-    <div class="launch-hero__frame" data-launch-film>
-      {% if desktop_poster != blank %}
-        <picture>
-          {% if mobile_poster != blank %}
-            <source media="(max-width: 749px)" srcset="{{ mobile_poster | image_url: width: 750 }}">
-          {% endif %}
-          {{ desktop_poster | image_url: width: 1920 | image_tag: widths: '480, 750, 960, 1440, 1920', sizes: '(min-width: 750px) 72vw, 100vw', loading: 'eager', fetchpriority: 'high', alt: desktop_poster.alt }}
-        </picture>
-      {% endif %}
-      {% if desktop_video.url != blank %}
-        <video
-          aria-hidden="true"
-          muted
-          playsinline
-          loop
-          preload="none"
-          data-desktop="{{ desktop_video.url | escape }}"
-          data-mobile="{{ mobile_video.url | default: desktop_video.url | escape }}"
-        ></video>
-        <button class="launch-hero__control" type="button" hidden>Play film</button>
-      {% endif %}
-      {% if desktop_poster == blank and desktop_video.url == blank %}
-        <span class="launch-hero__fallback" aria-hidden="true">K K</span>
-      {% endif %}
+  <div class="launch-hero__stage{% unless section.settings.model_image %} launch-hero__stage--no-model{% endunless %}">
+    <div class="launch-hero__wordmark">
+      <h1 id="LaunchTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
     </div>
-    <div class="launch-hero__aside">
-      <div>
-        <p class="launch-kicker">{{ section.settings.label | escape }}</p>
-        <p class="launch-hero__statement">{{ section.settings.statement | escape }}</p>
-        <a class="launch-button" href="{{ shop_link }}">{{ section.settings.button_label | escape }} <span aria-hidden="true">↗</span></a>
+
+    {% if section.settings.model_image %}
+      <div class="launch-hero__model">
+        {{ section.settings.model_image | image_url: width: 900 | image_tag: widths: '280, 440, 620, 900', sizes: '(min-width: 750px) 360px, 220px', loading: 'eager', fetchpriority: 'high' }}
       </div>
-      {% if section.settings.design_preview %}
-        <p class="launch-hero__caption">Campaign shown with design renderings.</p>
-      {% endif %}
+    {% endif %}
+
+    <div class="launch-hero__copy">
+      <p class="launch-kicker">{{ section.settings.label | escape }}</p>
+      <p class="launch-hero__statement">{{ section.settings.statement | escape }}</p>
+      <a class="launch-button" href="{{ shop_link }}">{{ section.settings.button_label | escape }} <span aria-hidden="true">↗</span></a>
     </div>
+
+    {% if desktop_video.url != blank %}
+      <div class="launch-hero__film" data-launch-film hidden>
+        <button class="launch-hero__film-button" type="button" aria-haspopup="dialog" data-film-open>
+          {% if poster != blank %}
+            {{ poster | image_url: width: 430 | image_tag: widths: '150, 240, 430', sizes: '(min-width: 750px) 190px, 110px', alt: '' }}
+          {% endif %}
+          <span class="launch-hero__play"><span aria-hidden="true">▶</span> Play film</span>
+        </button>
+
+        <dialog class="launch-film-dialog" aria-labelledby="LaunchFilmTitle-{{ section.id }}">
+          <header class="launch-film-dialog__header">
+            <h2 id="LaunchFilmTitle-{{ section.id }}">Launch film</h2>
+            <form method="dialog">
+              <button class="launch-film-dialog__close" type="submit" autofocus>Close</button>
+            </form>
+          </header>
+          <video
+            controls
+            playsinline
+            muted
+            preload="none"
+            {% if poster != blank %}poster="{{ poster | image_url: width: 1200 }}"{% endif %}
+            data-desktop="{{ desktop_video.url | escape }}"
+            data-mobile="{{ mobile_video.url | default: desktop_video.url | escape }}"
+          ></video>
+        </dialog>
+      </div>
+    {% endif %}
   </div>
+
+  {% if section.settings.design_preview %}
+    <p class="launch-hero__caption">AI-generated studio mockups based on the garment designs.</p>
+  {% endif %}
 </section>
 
 {% schema %}
@@ -56,14 +65,14 @@
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading", "default": "KOCK KROCH" },
     { "type": "text", "id": "label", "label": "Collection label", "default": "Launch Drop" },
-    { "type": "text", "id": "statement", "label": "Campaign copy", "default": "Three silhouettes. All about the back." },
+    { "type": "text", "id": "statement", "label": "Campaign copy", "default": "Graphic streetwear. Seen from both sides." },
     { "type": "text", "id": "button_label", "label": "Button", "default": "Shop the Drop" },
     { "type": "collection", "id": "collection", "label": "Launch collection" },
+    { "type": "image_picker", "id": "model_image", "label": "Transparent campaign portrait" },
     { "type": "video", "id": "film", "label": "Desktop campaign film" },
     { "type": "video", "id": "film_mobile", "label": "Mobile campaign film" },
-    { "type": "image_picker", "id": "poster", "label": "Desktop poster" },
-    { "type": "image_picker", "id": "poster_mobile", "label": "Mobile poster" },
-    { "type": "checkbox", "id": "design_preview", "label": "Label campaign as a design rendering", "default": false }
+    { "type": "image_picker", "id": "poster", "label": "Campaign film poster" },
+    { "type": "checkbox", "id": "design_preview", "label": "Label AI-generated studio imagery", "default": false }
   ],
   "presets": [{ "name": "Launch campaign" }]
 }

@@ -1,65 +1,30 @@
-const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mobile = window.matchMedia('(max-width: 749px)');
 
-function connectFilm(frame) {
-  const video = frame.querySelector('video');
-  const button = frame.querySelector('button');
+function connectFilm(component) {
+  const button = component.querySelector('[data-film-open]');
+  const dialog = component.querySelector('dialog');
+  const video = component.querySelector('video');
 
-  if (!video || !button || frame.dataset.launchConnected) return;
-  frame.dataset.launchConnected = 'true';
-  button.hidden = false;
+  if (!button || !dialog?.showModal || !video || component.dataset.launchConnected) return;
 
-  let userPaused = false;
-  let userStarted = false;
+  component.dataset.launchConnected = 'true';
+  component.hidden = false;
 
-  function updateButton() {
-    button.textContent = video.paused ? 'Play film' : 'Pause film';
-  }
-
-  function start() {
+  button.addEventListener('click', () => {
     const source = mobile.matches ? video.dataset.mobile : video.dataset.desktop;
     if (!source) return;
 
     if (video.getAttribute('src') !== source) video.src = source;
-    video.play().catch(updateButton);
-  }
-
-  function syncMotion() {
-    if (motion.matches && !userStarted) video.pause();
-    else if (!userPaused) start();
-  }
-
-  button.addEventListener('click', () => {
-    if (video.paused) {
-      userPaused = false;
-      userStarted = true;
-      start();
-    } else {
-      userPaused = true;
-      video.pause();
-    }
+    dialog.showModal();
+    video.play().catch(() => {
+      // Native controls remain available if the browser blocks inline playback.
+    });
   });
 
-  video.addEventListener('playing', () => {
-    frame.classList.add('launch-hero__frame--playing');
-    updateButton();
+  dialog.addEventListener('close', () => {
+    video.pause();
+    button.focus();
   });
-  video.addEventListener('pause', () => {
-    if (motion.matches && !userStarted) frame.classList.remove('launch-hero__frame--playing');
-    updateButton();
-  });
-  video.addEventListener('error', () => {
-    frame.classList.remove('launch-hero__frame--playing');
-    button.hidden = true;
-  });
-
-  motion.addEventListener('change', syncMotion);
-  mobile.addEventListener('change', syncMotion);
-  frame.closest('.shopify-section')?.addEventListener('shopify:section:unload', () => {
-    motion.removeEventListener('change', syncMotion);
-    mobile.removeEventListener('change', syncMotion);
-  });
-  syncMotion();
 }
 
 function connectFilms(container) {

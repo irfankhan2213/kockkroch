@@ -1,7 +1,7 @@
 {
   "sections": {
     "campaign": { "type": "launch-hero", "settings": {} },
-    "drop": { "type": "launch-collection", "settings": {} },
+    "drop": { "type": "launch-collection", "settings": { "description": "" } },
     "story": { "type": "launch-story", "settings": {} }
   },
   "order": ["campaign", "drop", "story"]
