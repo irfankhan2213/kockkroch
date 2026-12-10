@@ -74,6 +74,8 @@
     when 'content-full-width'
       assign content_width = 'full-width'
   endcase
+
+  assign launch_collection = collections['launch-drop']
 %}
 
 {% liquid
@@ -90,6 +92,13 @@
   style="{% render 'spacing-style', settings: settings %} --gap: {{ settings.gap }}px;"
   data-testid="product-information"
 >
+  {% if request.page_type == 'product' and product.metafields.launch.fit.value != blank %}
+    {% if launch_collection.url != blank %}
+      <a class="launch-product-back" href="{{ launch_collection.url }}">
+        <span aria-hidden="true">←</span> {{ 'launch.product.collection' | t }}
+      </a>
+    {% endif %}
+  {% endif %}
   {% if settings.desktop_media_position == 'left' and product_has_media and request.page_type == 'product' %}
     {% assign product_href = '#ProductInformation-' | append: section_id %}
     {% render 'skip-to-content-link', href: product_href, text: 'accessibility.skip_to_product_info' %}

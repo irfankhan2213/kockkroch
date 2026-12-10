@@ -10,6 +10,7 @@
   @param {object} [selected_product] - The currently selected product.
   @param {boolean} [first_3d_model] - Indicates if this is the first 3D model.
   @param {boolean} [is_main_product_media] - Indicates if this is the main product image.
+  @param {boolean} [show_video_controls] - Enables the native video controls.
   @param {string} [image_ref] - Optional ref attribute for the image element.
 
   @example
@@ -34,6 +35,7 @@
     assign fetch_priority = 'auto'
     if is_main_product_media
       assign fetch_priority = 'high'
+      assign loading = 'eager'
     endif
     assign focal_point_style = '--focal-point: ' | append: media.presentation.focal_point | append: ';'
   %}
@@ -124,13 +126,17 @@
           </script>
         {%- endif -%}
       {% when 'video', 'external_video' %}
+        {% assign disable_video_controls = true %}
+        {% if show_video_controls %}
+          {% assign disable_video_controls = false %}
+        {% endif %}
         {%- render 'video',
           video: media,
           video_loop: block.settings.video_loop,
           widths: widths,
           sizes: sizes,
           loading: loading,
-          disable_controls: true
+          disable_controls: disable_video_controls
         -%}
     {% endcase %}
   {% endunless %}
