@@ -1,0 +1,18 @@
+{% doc %}
+  Renders the original white-on-black wordmark in the surrounding text color.
+
+  @param {image} wordmark - Original logo artwork.
+  @param {string} label - Accessible label for the artwork.
+  @param {string} placement - Either 'hero' or 'header'.
+{% enddoc %}
+
+{% assign source_width = wordmark.width %}
+{% if placement == 'header' %}
+  {% assign source_width = source_width | at_most: 480 %}
+{% endif %}
+<span
+  class="launch-wordmark launch-wordmark--{{ placement }}"
+  role="img"
+  aria-label="{{ label | escape }}"
+  style="--launch-wordmark-ratio: {{ wordmark.aspect_ratio }}; --launch-wordmark-mask: url('{{ wordmark | image_url: width: source_width }}');"
+></span>

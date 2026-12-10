@@ -56,6 +56,36 @@
   white-space: nowrap;
 }
 
+.launch-hero h1:has(.launch-wordmark) {
+  margin: 0;
+}
+
+.launch-wordmark {
+  display: block;
+  aspect-ratio: var(--launch-wordmark-ratio);
+  background-color: currentColor;
+  mask-image: var(--launch-wordmark-mask);
+  mask-mode: luminance;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+}
+
+.launch-wordmark--hero {
+  width: 100%;
+}
+
+.launch-wordmark--header {
+  height: var(--launch-wordmark-height-mobile);
+  width: calc(var(--launch-wordmark-height-mobile) * var(--launch-wordmark-ratio));
+}
+
+@media (min-width: 750px) {
+  .launch-wordmark--header {
+    height: var(--launch-wordmark-height);
+    width: calc(var(--launch-wordmark-height) * var(--launch-wordmark-ratio));
+  }
+}
+
 .launch-hero__model {
   position: absolute;
   z-index: 1;

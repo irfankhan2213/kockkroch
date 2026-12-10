@@ -13,7 +13,13 @@
 <section class="launch-hero" aria-labelledby="LaunchTitle-{{ section.id }}">
   <div class="launch-hero__stage{% unless section.settings.model_image %} launch-hero__stage--no-model{% endunless %}">
     <div class="launch-hero__wordmark">
-      <h1 id="LaunchTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
+      <h1 id="LaunchTitle-{{ section.id }}">
+        {% if settings.launch_wordmark != blank %}
+          {% render 'launch-wordmark', wordmark: settings.launch_wordmark, label: section.settings.heading, placement: 'hero' %}
+        {% else %}
+          {{ section.settings.heading | escape }}
+        {% endif %}
+      </h1>
     </div>
 
     {% if section.settings.model_image %}

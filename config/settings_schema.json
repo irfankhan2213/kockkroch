@@ -26,6 +26,12 @@
         "info": "t:content.inverse_logo_info"
       },
       {
+        "type": "image_picker",
+        "id": "launch_wordmark",
+        "label": "Campaign wordmark",
+        "info": "White-on-black artwork shared by the header and homepage hero."
+      },
+      {
         "type": "range",
         "id": "logo_height",
         "label": "t:settings.desktop_height",
@@ -34,7 +40,7 @@
         "step": 1,
         "unit": "px",
         "default": 36,
-        "visible_if": "{{ settings.logo != blank or settings.logo_inverse != blank }}",
+        "visible_if": "{{ settings.logo != blank or settings.logo_inverse != blank or settings.launch_wordmark != blank }}",
         "info": "t:info.logo_height"
       },
       {
@@ -46,7 +52,7 @@
         "step": 1,
         "unit": "px",
         "default": 28,
-        "visible_if": "{{ settings.logo != blank or settings.logo_inverse != blank }}",
+        "visible_if": "{{ settings.logo != blank or settings.logo_inverse != blank or settings.launch_wordmark != blank }}",
         "info": "t:info.logo_height"
       },
       {
