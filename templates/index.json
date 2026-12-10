@@ -1,8 +1,9 @@
 {
   "sections": {
     "campaign": { "type": "launch-hero", "settings": {} },
-    "drop": { "type": "launch-collection", "settings": { "description": "" } },
-    "story": { "type": "launch-story", "settings": {} }
+    "styles": { "type": "launch-product-rail", "settings": {} },
+    "story": { "type": "launch-story", "settings": {} },
+    "drop": { "type": "launch-collection", "settings": { "description": "" } }
   },
-  "order": ["campaign", "drop", "story"]
+  "order": ["campaign", "styles", "story", "drop"]
 }

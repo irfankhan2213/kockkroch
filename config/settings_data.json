@@ -46,7 +46,7 @@
     "type_size_h6": "14",
     "type_letter_spacing_h6": "heading-loose",
     "type_case_h6": "none",
-    "page_background_color": "#f1eee5",
+    "page_background_color": "#f5f5f3",
     "page_width": "wide",
     "card_hover_effect": "subtle-zoom",
     "badge_position": "top-right",
@@ -57,7 +57,7 @@
     "badge_sold_out_text_color": "{{ settings.color_palette.foreground }}",
     "badge_font_family": "accent",
     "badge_text_transform": "uppercase",
-    "palette_primary_button_background": "#191817",
+    "palette_primary_button_background": "#141414",
     "palette_primary_button_text": "#ffffff",
     "palette_primary_button_border": "{{ settings.color_palette.foreground }}",
     "primary_button_border_width": 0,
@@ -100,9 +100,9 @@
     "variant_button_width": "equal-width-buttons",
     "content_for_index": [],
     "color_palette": {
-      "background": "#f1eee5",
+      "background": "#f5f5f3",
       "foreground": "#191817",
-      "color1": "#f1eee5",
+      "color1": "#f5f5f3",
       "color2": "#E7E4DB",
       "color3": "#1B1C1F"
     }

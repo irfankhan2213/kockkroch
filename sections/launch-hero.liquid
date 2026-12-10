@@ -6,7 +6,7 @@
   assign shop_link = drop.url | default: '#LaunchCollection'
 -%}
 
-<section class="launch-hero launch-shell" aria-labelledby="LaunchTitle-{{ section.id }}">
+<section class="launch-hero" aria-labelledby="LaunchTitle-{{ section.id }}">
   <div class="launch-hero__stage{% unless section.settings.model_image %} launch-hero__stage--no-model{% endunless %}">
     <div class="launch-hero__wordmark">
       <h1 id="LaunchTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
@@ -14,13 +14,16 @@
 
     {% if section.settings.model_image %}
       <div class="launch-hero__model">
-        {{ section.settings.model_image | image_url: width: 900 | image_tag: widths: '280, 440, 620, 900', sizes: '(min-width: 750px) 360px, 220px', loading: 'eager', fetchpriority: 'high' }}
+        {{ section.settings.model_image | image_url: width: 900 | image_tag: widths: '280, 440, 620, 900', sizes: '(min-width: 750px) 420px, 270px', loading: 'eager', fetchpriority: 'high' }}
       </div>
     {% endif %}
 
-    <div class="launch-hero__copy">
+    <div class="launch-hero__intro">
       <p class="launch-kicker">{{ section.settings.label | escape }}</p>
       <p class="launch-hero__statement">{{ section.settings.statement | escape }}</p>
+    </div>
+
+    <div class="launch-hero__copy">
       <a class="launch-button" href="{{ shop_link }}">{{ section.settings.button_label | escape }} <span aria-hidden="true">↗</span></a>
     </div>
 
@@ -65,7 +68,7 @@
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading", "default": "KOCK KROCH" },
     { "type": "text", "id": "label", "label": "Collection label", "default": "Launch Drop" },
-    { "type": "text", "id": "statement", "label": "Campaign copy", "default": "Graphic streetwear. Seen from both sides." },
+    { "type": "text", "id": "statement", "label": "Campaign copy", "default": "A relaxed crewneck and two graphic hoodies." },
     { "type": "text", "id": "button_label", "label": "Button", "default": "Shop the Drop" },
     { "type": "collection", "id": "collection", "label": "Launch collection" },
     { "type": "image_picker", "id": "model_image", "label": "Transparent campaign portrait" },
