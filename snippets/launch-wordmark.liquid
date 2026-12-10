@@ -3,13 +3,19 @@
 
   @param {image} wordmark - Original logo artwork.
   @param {string} label - Accessible label for the artwork.
-  @param {string} placement - Either 'hero' or 'header'.
+  @param {string} placement - Hero, header, or footer.
 {% enddoc %}
 
-{% assign source_width = wordmark.width %}
-{% if placement == 'header' %}
-  {% assign source_width = source_width | at_most: 480 %}
-{% endif %}
+{% liquid
+  assign maximum_width = 3600
+  case placement
+    when 'header'
+      assign maximum_width = 720
+    when 'footer'
+      assign maximum_width = 1080
+  endcase
+  assign source_width = wordmark.width | at_most: maximum_width
+%}
 <span
   class="launch-wordmark launch-wordmark--{{ placement }}"
   role="img"

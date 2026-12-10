@@ -24,7 +24,7 @@
 
     {% if section.settings.model_image %}
       <div class="launch-hero__model">
-        {{ section.settings.model_image | image_url: width: 900 | image_tag: widths: '280, 440, 620, 900', sizes: '(min-width: 750px) 420px, 270px', loading: 'eager', fetchpriority: 'high' }}
+        {{ section.settings.model_image | image_url: width: section.settings.model_image.width | image_tag: widths: '240, 360, 480, 640, 800, 952', sizes: '(min-width: 1440px) 410px, (min-width: 750px) max(250px, 28vw), min(285px, 50vw)', loading: 'eager', fetchpriority: 'high' }}
       </div>
     {% endif %}
 
@@ -45,7 +45,7 @@
               {% if mobile_poster != blank %}
                 <source media="(max-width: 749px)" srcset="{{ mobile_poster | image_url: width: 240 }} 240w, {{ mobile_poster | image_url: width: 360 }} 360w" sizes="135px">
               {% endif %}
-              {{ poster | image_url: width: 430 | image_tag: widths: '150, 240, 430', sizes: '(min-width: 750px) 205px, 135px', alt: '' }}
+              {{ poster | image_url: width: 640 | image_tag: widths: '150, 240, 430, 640', sizes: '(min-width: 750px) 205px, 135px', alt: '' }}
             </picture>
           {% endif %}
           {% if teaser.url != blank %}

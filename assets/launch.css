@@ -546,6 +546,10 @@
   text-decoration: none;
 }
 
+.launch-footer__brand:has(.launch-wordmark) {
+  width: min(100%, clamp(180px, 27vw, 350px));
+}
+
 .launch-footer__links,
 .launch-footer nav {
   display: flex;

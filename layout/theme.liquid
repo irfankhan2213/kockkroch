@@ -7,11 +7,16 @@
 >
   <head>
     {%- if settings.favicon != blank -%}
-      <link
-        rel="icon"
-        type="image/png"
-        href="{{ settings.favicon | image_url: width: 32, height: 32 }}"
-      >
+      {% assign icon_sizes = '32,64,192' | split: ',' %}
+      {% for size in icon_sizes %}
+        {% assign icon_size = size | plus: 0 %}
+        <link
+          rel="icon"
+          type="image/png"
+          sizes="{{ icon_size }}x{{ icon_size }}"
+          href="{{ settings.favicon | image_url: width: icon_size, height: icon_size }}"
+        >
+      {% endfor %}
     {%- endif -%}
 
     {% comment %}

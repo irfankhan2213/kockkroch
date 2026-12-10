@@ -135,6 +135,10 @@
                 {% endif %}
               >
                 {% liquid
+                  assign thumbnail_source_width = 144
+                  if label_studio_media
+                    assign thumbnail_source_width = 258
+                  endif
                   assign focal_point_style = ''
                   if media.presentation.focal_point != blank
                     assign focal_point_style = 'object-position: ' | append: media.presentation.focal_point | append: ';'
@@ -142,7 +146,7 @@
                 %}
                 {{
                   media.preview_image
-                  | image_url: width: 144
+                  | image_url: width: thumbnail_source_width
                   | image_tag: loading: 'lazy', alt: media.alt, style: focal_point_style
                   | escape
                 }}

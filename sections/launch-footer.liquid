@@ -1,6 +1,13 @@
 <footer class="launch-footer">
   <div class="launch-shell launch-footer__inner">
-    <a class="launch-footer__brand" href="{{ routes.root_url }}">KOCK KROCH</a>
+    <a class="launch-footer__brand" href="{{ routes.root_url }}">
+      {% if settings.launch_wordmark != blank %}
+        {% assign wordmark_alt = settings.launch_wordmark.alt | default: 'KOCK KROCH' %}
+        {% render 'launch-wordmark', wordmark: settings.launch_wordmark, label: wordmark_alt, placement: 'footer' %}
+      {% else %}
+        KOCK KROCH
+      {% endif %}
+    </a>
     <div class="launch-footer__links">
       {% if section.settings.menu.links != blank %}
         <nav aria-label="Footer">
