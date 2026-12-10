@@ -95,7 +95,7 @@
   {% if request.page_type == 'product' and product.metafields.launch.fit.value != blank %}
     {% if launch_collection.url != blank %}
       <a class="launch-product-back" href="{{ launch_collection.url }}">
-        <span aria-hidden="true">←</span> {{ 'launch.product.collection' | t }}
+        <span aria-hidden="true">←</span> {{ launch_collection.title | escape }}
       </a>
     {% endif %}
   {% endif %}

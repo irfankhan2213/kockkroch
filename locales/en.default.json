@@ -8,15 +8,6 @@
  * ------------------------------------------------------------
  */
 {
-  "launch": {
-    "product": {
-      "collection": "Launch Drop",
-      "front": "Front",
-      "back": "Back",
-      "detail": "Close-up",
-      "film": "Film"
-    }
-  },
   "accessibility": {
     "account": "Account",
     "active_filters": "Active filters:",

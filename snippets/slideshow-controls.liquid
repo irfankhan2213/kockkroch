@@ -113,13 +113,13 @@
                 if label_studio_media
                   assign description = media.alt | downcase
                   if media.media_type == 'video' or media.media_type == 'external_video'
-                    assign media_label = 'launch.product.film' | t
+                    assign media_label = 'Film'
                   elsif description contains 'close-up'
-                    assign media_label = 'launch.product.detail' | t
+                    assign media_label = 'Close-up'
                   elsif description contains 'back view'
-                    assign media_label = 'launch.product.back' | t
+                    assign media_label = 'Back'
                   elsif description contains 'front view'
-                    assign media_label = 'launch.product.front' | t
+                    assign media_label = 'Front'
                   endif
                 endif
                 assign control_label = 'accessibility.slide_status' | t: index: forloop.index, length: forloop.length
