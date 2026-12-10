@@ -1,7 +1,11 @@
 {%- liquid
-  assign desktop_video = section.settings.film.sources | where: 'format', 'mp4' | first
-  assign mobile_video = section.settings.film_mobile.sources | where: 'format', 'mp4' | first
+  assign desktop_sources = section.settings.film.sources | where: 'format', 'mp4' | sort: 'height'
+  assign mobile_sources = section.settings.film_mobile.sources | where: 'format', 'mp4' | sort: 'height'
+  assign desktop_video = desktop_sources | last
+  assign mobile_video = mobile_sources | last | default: desktop_video
+  assign teaser = section.settings.film_teaser.sources | where: 'format', 'mp4' | sort: 'height' | first
   assign poster = section.settings.poster | default: section.settings.film.preview_image
+  assign mobile_poster = section.settings.poster_mobile | default: section.settings.film_mobile.preview_image | default: poster
   assign drop = section.settings.collection | default: collections['launch-drop']
   assign shop_link = drop.url | default: '#LaunchCollection'
 -%}
@@ -31,9 +35,33 @@
       <div class="launch-hero__film" data-launch-film hidden>
         <button class="launch-hero__film-button" type="button" aria-haspopup="dialog" data-film-open>
           {% if poster != blank %}
-            {{ poster | image_url: width: 430 | image_tag: widths: '150, 240, 430', sizes: '(min-width: 750px) 190px, 110px', alt: '' }}
+            <picture>
+              {% if mobile_poster != blank %}
+                <source media="(max-width: 749px)" srcset="{{ mobile_poster | image_url: width: 240 }} 240w, {{ mobile_poster | image_url: width: 360 }} 360w" sizes="135px">
+              {% endif %}
+              {{ poster | image_url: width: 430 | image_tag: widths: '150, 240, 430', sizes: '(min-width: 750px) 205px, 135px', alt: '' }}
+            </picture>
+          {% endif %}
+          {% if teaser.url != blank %}
+            <video
+              class="launch-hero__teaser"
+              data-film-teaser="{{ teaser.url | escape }}"
+              muted loop playsinline preload="none" aria-hidden="true"
+            ></video>
           {% endif %}
           <span class="launch-hero__play"><span aria-hidden="true">▶</span> Play film</span>
+        </button>
+        <button
+          class="launch-hero__teaser-toggle"
+          data-film-toggle
+          data-play-label="{{ 'accessibility.play_video' | t | escape }}"
+          data-pause-label="{{ 'accessibility.pause_video' | t | escape }}"
+          aria-label="{{ 'accessibility.play_video' | t | escape }}"
+          type="button"
+          hidden
+        >
+          <span class="launch-hero__teaser-pause" aria-hidden="true">{{ 'icon-pause.svg' | inline_asset_content }}</span>
+          <span class="launch-hero__teaser-play" aria-hidden="true">{{ 'icon-play.svg' | inline_asset_content }}</span>
         </button>
 
         <dialog class="launch-film-dialog" aria-labelledby="LaunchFilmTitle-{{ section.id }}">
@@ -48,9 +76,10 @@
             playsinline
             muted
             preload="none"
-            {% if poster != blank %}poster="{{ poster | image_url: width: 1200 }}"{% endif %}
             data-desktop="{{ desktop_video.url | escape }}"
-            data-mobile="{{ mobile_video.url | default: desktop_video.url | escape }}"
+            data-mobile="{{ mobile_video.url | escape }}"
+            {% if poster != blank %}data-desktop-poster="{{ poster | image_url: width: 1200 }}"{% endif %}
+            {% if mobile_poster != blank %}data-mobile-poster="{{ mobile_poster | image_url: width: 720 }}"{% endif %}
           ></video>
         </dialog>
       </div>
@@ -74,7 +103,9 @@
     { "type": "image_picker", "id": "model_image", "label": "Transparent campaign portrait" },
     { "type": "video", "id": "film", "label": "Desktop campaign film" },
     { "type": "video", "id": "film_mobile", "label": "Mobile campaign film" },
-    { "type": "image_picker", "id": "poster", "label": "Campaign film poster" },
+    { "type": "video", "id": "film_teaser", "label": "Muted hero teaser" },
+    { "type": "image_picker", "id": "poster", "label": "Desktop film poster" },
+    { "type": "image_picker", "id": "poster_mobile", "label": "Mobile film poster" },
     { "type": "checkbox", "id": "design_preview", "label": "Label AI-generated studio imagery", "default": false }
   ],
   "presets": [{ "name": "Launch campaign" }]
