@@ -299,19 +299,6 @@
               },
               "block_order": []
             },
-            "divider": {
-              "type": "_divider",
-              "name": "t:names.divider",
-              "settings": {
-                "thickness": 1.5,
-                "corner_radius": "square",
-                "divider_color": "{{ settings.color_palette.foreground }}",
-                "width_percent": 100,
-                "padding-block-start": 0,
-                "padding-block-end": 0
-              },
-              "blocks": {}
-            },
             "text": {
               "type": "product-description",
               "name": "t:names.product_description",
