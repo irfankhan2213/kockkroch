@@ -3,7 +3,8 @@
     "campaign": { "type": "launch-hero", "settings": {} },
     "styles": { "type": "launch-product-rail", "settings": {} },
     "story": { "type": "launch-story", "settings": {} },
-    "drop": { "type": "launch-collection", "settings": { "description": "" } }
+    "drop": { "type": "launch-collection", "settings": { "description": "" } },
+    "brand": { "type": "launch-brand", "settings": {} }
   },
-  "order": ["campaign", "styles", "story", "drop"]
+  "order": ["campaign", "styles", "story", "drop", "brand"]
 }

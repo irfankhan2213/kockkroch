@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "brand": { "type": "launch-brand", "settings": { "mode": "story" } }
+  },
+  "order": ["brand"]
+}

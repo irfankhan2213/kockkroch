@@ -6,7 +6,12 @@
     <div class="launch-story__body">
       <h2 id="LaunchStoryTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
       <div class="launch-story__copy rte">{{ section.settings.copy }}</div>
-      <a class="launch-button" href="#LaunchCollection">Explore the collection <span aria-hidden="true">↗</span></a>
+      {% assign story_page = section.settings.story_page | default: pages['about'] %}
+      {% if story_page != blank %}
+        <a class="launch-button" href="{{ story_page.url }}">Read our story <span aria-hidden="true">↗</span></a>
+      {% else %}
+        <a class="launch-button" href="#LaunchCollection">Explore the collection <span aria-hidden="true">↗</span></a>
+      {% endif %}
     </div>
   </div>
 </section>
@@ -15,8 +20,9 @@
 {
   "name": "Launch story",
   "settings": [
-    { "type": "text", "id": "heading", "label": "Heading", "default": "Details in focus" },
-    { "type": "richtext", "id": "copy", "label": "Copy", "default": "<p>Two hoodie fits and a relaxed crewneck. From the chest to the back, each piece has its own graphic.</p>" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Our story" },
+    { "type": "richtext", "id": "copy", "label": "Copy", "default": "<p>Inspired by one of nature’s toughest survivors, we turned a cockroach into a robotic emblem for streetwear. It’s a reminder to adapt, keep moving and build your own identity.</p>" },
+    { "type": "page", "id": "story_page", "label": "Story page" },
     { "type": "image_picker", "id": "image", "label": "Editorial studio image" }
   ],
   "presets": [{ "name": "Launch story" }]
