@@ -1,10 +1,58 @@
 {
   "sections": {
-    "campaign": { "type": "launch-hero", "settings": {} },
-    "styles": { "type": "launch-product-rail", "settings": {} },
-    "story": { "type": "launch-story", "settings": {} },
-    "drop": { "type": "launch-collection", "settings": { "description": "" } },
-    "brand": { "type": "launch-brand", "settings": {} }
+    "campaign": {
+      "type": "launch-hero",
+      "settings": {}
+    },
+    "styles": {
+      "type": "launch-product-rail",
+      "settings": {}
+    },
+    "story": {
+      "type": "launch-story",
+      "settings": {}
+    },
+    "drop": {
+      "type": "launch-collection",
+      "settings": {
+        "description": ""
+      }
+    },
+    "brand": {
+      "type": "launch-brand",
+      "settings": {}
+    },
+    "reels": {
+      "type": "launch-reels",
+      "blocks": {
+        "reel_a": {
+          "type": "reel",
+          "settings": {
+            "permalink": "https://www.instagram.com/reel/DfMIdAOz9fF/"
+          }
+        },
+        "reel_b": {
+          "type": "reel",
+          "settings": {
+            "permalink": "https://www.instagram.com/reel/DfAGALkB7Nd/"
+          }
+        }
+      },
+      "block_order": [
+        "reel_a",
+        "reel_b"
+      ],
+      "settings": {
+        "profile": "https://www.instagram.com/kockkroch/reels/"
+      }
+    }
   },
-  "order": ["campaign", "styles", "story", "drop", "brand"]
+  "order": [
+    "campaign",
+    "styles",
+    "story",
+    "drop",
+    "brand",
+    "reels"
+  ]
 }
