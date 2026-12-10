@@ -4,7 +4,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 function connectFilm(component) {
   const button = component.querySelector('[data-film-open]');
   const dialog = component.querySelector('dialog');
-  const video = component.querySelector('video');
+  const video = dialog?.querySelector('video');
 
   if (!button || !dialog?.showModal || !video || component.dataset.launchConnected) return;
 

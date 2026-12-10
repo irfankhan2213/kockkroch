@@ -143,6 +143,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
 }
 
 .launch-hero__teaser:not([data-ready]) {
