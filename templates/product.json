@@ -325,10 +325,6 @@
               },
               "blocks": {}
             },
-            "rendering_note": {
-              "type": "launch-rendering-note",
-              "settings": {}
-            },
             "launch_product_notes": {
               "type": "launch-product-notes",
               "settings": {}
@@ -339,8 +335,7 @@
             "text",
             "variant_picker",
             "buy_buttons",
-            "launch_product_notes",
-            "rendering_note"
+            "launch_product_notes"
           ]
         }
       },
