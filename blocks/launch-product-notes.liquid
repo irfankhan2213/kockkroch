@@ -1,0 +1,40 @@
+{%- liquid
+  assign garment = closest.product
+  assign fit = garment.metafields.launch.fit.value
+  assign size_guide = block.settings.size_guide
+-%}
+
+<div class="launch-product-notes" {{ block.shopify_attributes }}>
+  <details>
+    <summary>Fit and sizing</summary>
+    {% if fit != blank %}<p>{{ fit | escape }}.</p>{% endif %}
+    {% if size_guide.url != blank %}
+      <p><a href="{{ size_guide.url }}">Size guide</a></p>
+    {% else %}
+      <p><a href="{{ pages.contact.url | default: routes.root_url }}">Contact us for garment measurements</a></p>
+    {% endif %}
+  </details>
+  <details>
+    <summary>Shipping and returns</summary>
+    {% if shop.shipping_policy.body != blank %}
+      <p><a href="{{ shop.shipping_policy.url }}">Shipping policy</a></p>
+    {% endif %}
+    {% if shop.refund_policy.body != blank %}
+      <p><a href="{{ shop.refund_policy.url }}">Returns policy</a></p>
+    {% endif %}
+    {% if shop.shipping_policy.body == blank or shop.refund_policy.body == blank %}
+      <p><a href="{{ pages.contact.url | default: routes.root_url }}">Contact us about shipping or returns</a></p>
+    {% endif %}
+  </details>
+</div>
+
+{% schema %}
+{
+  "name": "Fit and store policies",
+  "tag": null,
+  "settings": [
+    { "type": "page", "id": "size_guide", "label": "Size guide page" }
+  ],
+  "presets": [{ "name": "Fit and store policies" }]
+}
+{% endschema %}

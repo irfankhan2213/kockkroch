@@ -1,0 +1,24 @@
+{% doc %}
+  Renders the original white-on-black wordmark in the surrounding text color.
+
+  @param {image} wordmark - Original logo artwork.
+  @param {string} label - Accessible label for the artwork.
+  @param {string} placement - Hero, header, or footer.
+{% enddoc %}
+
+{% liquid
+  assign maximum_width = 3600
+  case placement
+    when 'header'
+      assign maximum_width = 720
+    when 'footer'
+      assign maximum_width = 1080
+  endcase
+  assign source_width = wordmark.width | at_most: maximum_width
+%}
+<span
+  class="launch-wordmark launch-wordmark--{{ placement }}"
+  role="img"
+  aria-label="{{ label | escape }}"
+  style="--launch-wordmark-ratio: {{ wordmark.aspect_ratio }}; --launch-wordmark-mask: url('{{ wordmark | image_url: width: source_width }}');"
+></span>

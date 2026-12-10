@@ -1,0 +1,68 @@
+{%- liquid
+  assign drop = section.settings.collection | default: collections['launch-drop']
+  assign entries = drop.products
+  assign draft_entries = false
+  if drop.products_count == 0 or entries == blank
+    assign entries = section.blocks
+    assign draft_entries = true
+  endif
+-%}
+
+{% if entries != blank %}
+  <nav class="launch-product-rail" aria-label="Explore the launch styles">
+    <ul class="launch-product-rail__list launch-shell" role="list">
+      {% for entry in entries limit: 3 %}
+        {%- liquid
+          if draft_entries
+            assign item_url = entry.settings.link
+            assign item_title = entry.settings.title
+            assign item_fit = entry.settings.fit
+            assign item_image = entry.settings.image
+          else
+            assign item_url = entry.url
+            assign item_title = entry.title
+            assign item_fit = entry.metafields.launch.fit.value
+            assign item_image = entry.featured_image
+          endif
+        -%}
+        {% if item_url != blank %}
+          <li {% if draft_entries %}{{ entry.shopify_attributes }}{% endif %}>
+            <a class="launch-product-rail__item" href="{{ item_url }}">
+              {% if item_image %}
+                {{ item_image | image_url: width: 280 | image_tag: widths: '90, 140, 200, 280', sizes: '(min-width: 750px) 96px, 66px', loading: 'lazy', alt: '' }}
+              {% endif %}
+              <span class="launch-product-rail__copy">
+                <strong>{{ item_title | escape }}</strong>
+                {% if item_fit != blank %}<span>{{ item_fit | escape }}</span>{% endif %}
+                <span class="launch-product-rail__action" aria-hidden="true">View piece ↗</span>
+              </span>
+            </a>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </nav>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Launch style links",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Launch collection" }
+  ],
+  "max_blocks": 3,
+  "blocks": [
+    {
+      "type": "review_product",
+      "name": "Draft product preview",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Draft product name" },
+        { "type": "text", "id": "fit", "label": "Fit" },
+        { "type": "image_picker", "id": "image", "label": "Studio image" },
+        { "type": "url", "id": "link", "label": "Shopify draft product preview link" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Launch style links" }]
+}
+{% endschema %}

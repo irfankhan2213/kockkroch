@@ -1,0 +1,12 @@
+{% if closest.product.metafields.launch.design_preview.value %}
+  <p class="launch-rendering-note" {{ block.shopify_attributes }}>AI-generated studio mockups based on the garment design.</p>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Design rendering note",
+  "tag": null,
+  "settings": [],
+  "presets": [{ "name": "Design rendering note" }]
+}
+{% endschema %}

@@ -1,0 +1,109 @@
+{%- liquid
+  assign drop = collection
+  if request.page_type != 'collection'
+    assign drop = section.settings.collection | default: collections['launch-drop']
+  endif
+-%}
+
+<section id="LaunchCollection" class="launch-collection launch-shell" aria-labelledby="LaunchCollectionTitle-{{ section.id }}">
+  <header class="launch-section-header">
+    {% if request.page_type == 'collection' %}
+      <h1 id="LaunchCollectionTitle-{{ section.id }}">{{ drop.title | escape }}</h1>
+    {% else %}
+      <h2 id="LaunchCollectionTitle-{{ section.id }}">{{ drop.title | default: section.settings.heading | escape }}</h2>
+    {% endif %}
+    {% if request.page_type == 'collection' and drop.description != blank %}
+      <div class="launch-collection__description rte">{{ drop.description }}</div>
+    {% elsif section.settings.description != blank %}
+      <p>{{ section.settings.description | escape }}</p>
+    {% endif %}
+  </header>
+
+  {% if drop != blank and drop.products_count > 0 %}
+    {% paginate drop.products by 24 %}
+      <ul class="launch-grid" role="list">
+        {% for item in drop.products %}
+          <li class="launch-card">
+            <a href="{{ item.url }}" class="launch-card__link">
+              <div class="launch-card__media">
+                {% if item.featured_image %}
+                  {{ item.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '320, 540, 720, 900', sizes: '(min-width: 750px) 32vw, 90vw' }}
+                {% else %}
+                  {{ 'product-1' | placeholder_svg_tag: 'launch-card__placeholder' }}
+                {% endif %}
+              </div>
+              <div class="launch-card__description">
+                <div>
+                  {% if item.metafields.launch.fit.value != blank %}
+                    <p class="launch-kicker">{{ item.metafields.launch.fit.value | escape }}</p>
+                  {% endif %}
+                  <h3>{{ item.title | escape }}</h3>
+                </div>
+                {% if item.price > 0 %}
+                  <span>{{ item.price | money }}</span>
+                {% else %}
+                  <span aria-hidden="true">↗</span>
+                {% endif %}
+              </div>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if paginate.pages > 1 %}
+        <div class="launch-pagination">{{ paginate | default_pagination }}</div>
+      {% endif %}
+    {% endpaginate %}
+  {% elsif section.blocks.size > 0 %}
+    <ul class="launch-grid" role="list">
+      {% for block in section.blocks %}
+        {% if block.settings.link != blank %}
+          <li class="launch-card" {{ block.shopify_attributes }}>
+            <a href="{{ block.settings.link }}" class="launch-card__link">
+              <div class="launch-card__media">
+                {% if block.settings.image %}
+                  {{ block.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '320, 540, 720, 900', sizes: '(min-width: 750px) 32vw, 50vw' }}
+                {% endif %}
+              </div>
+              <div class="launch-card__description">
+                <div>
+                  {% if block.settings.fit != blank %}
+                    <p class="launch-kicker">{{ block.settings.fit | escape }}</p>
+                  {% endif %}
+                  <h3>{{ block.settings.title | escape }}</h3>
+                </div>
+                <span aria-hidden="true">↗</span>
+              </div>
+            </a>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="launch-collection__empty">The drop is coming soon.</p>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Launch collection",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "text", "id": "heading", "label": "Fallback title", "default": "Launch Drop" },
+    { "type": "text", "id": "description", "label": "Short introduction", "default": "One crewneck. Two hoodies." }
+  ],
+  "max_blocks": 3,
+  "blocks": [
+    {
+      "type": "review_product",
+      "name": "Draft product preview",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Draft product name" },
+        { "type": "text", "id": "fit", "label": "Fit" },
+        { "type": "image_picker", "id": "image", "label": "Front view" },
+        { "type": "url", "id": "link", "label": "Shopify draft product preview link" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Launch collection" }]
+}
+{% endschema %}

@@ -22,6 +22,11 @@
   assign og_title = page_title | default: shop.name
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'
+  assign brand_name = 'KOCK KROCH'
+  if request.page_type == 'index'
+    assign og_title = 'KOCK KROCH | Launch Drop'
+    assign og_description = 'Explore the KOCK KROCH launch drop: a relaxed crewneck and two graphic hoodies.'
+  endif
   assign og_description = page_description | default: shop.description | default: shop.name
 
   if request.page_type == 'product'
@@ -35,7 +40,7 @@
 
 <meta
   property="og:site_name"
-  content="{{ shop.name }}"
+  content="{{ brand_name }}"
 >
 <meta
   property="og:url"
@@ -73,7 +78,7 @@
   >
 {%- endif -%}
 
-{%- if request.page_type == 'product' -%}
+{%- if request.page_type == 'product' and product.price > 0 -%}
   <meta
     property="og:price:amount"
     content="{{ product.price | money_without_currency | strip_html }}"
@@ -104,10 +109,10 @@
 >
 
 <title>
-  {{ page_title }}
+  {{ og_title | escape }}
   {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
   {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-  {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  {%- unless og_title contains brand_name %} &ndash; {{ brand_name }}{% endunless -%}
 </title>
 
 <link
@@ -115,9 +120,9 @@
   href="{{ canonical_url }}"
 >
 
-{% if page_description %}
+{% if page_description or request.page_type == 'index' %}
   <meta
     name="description"
-    content="{{ page_description | escape }}"
+    content="{{ og_description | escape }}"
   >
 {% endif %}

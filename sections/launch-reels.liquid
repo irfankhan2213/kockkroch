@@ -1,0 +1,116 @@
+{%- capture reel_cards -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign canonical_url = block.settings.permalink | split: '?' | first
+      assign reel_parts = canonical_url | split: '/reel/'
+      assign reel_id = reel_parts[1] | split: '/' | first
+    -%}
+    {%- if reel_parts[0] == 'https://www.instagram.com' or reel_parts[0] == 'https://instagram.com' -%}
+      {%- if reel_id != blank -%}
+        {%- assign reel_url = 'https://www.instagram.com/reel/' | append: reel_id | append: '/' -%}
+        <li class="launch-reels__card" {{ block.shopify_attributes }}>
+          <iframe
+            src="{{ reel_url | append: 'embed/' | escape }}"
+            title="KOCK KROCH Instagram Reel {{ forloop.index }}"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="fullscreen; encrypted-media; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+          <a href="{{ reel_url | escape }}">Watch on Instagram <span aria-hidden="true">↗</span></a>
+        </li>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if reel_cards != blank -%}
+  <section class="launch-reels" aria-label="KOCK KROCH Instagram Reels">
+    <div class="launch-shell">
+      <ul class="launch-reels__grid" role="list">{{ reel_cards }}</ul>
+      {%- if section.settings.profile != blank -%}
+        <p class="launch-reels__profile">
+          <a href="{{ section.settings.profile | escape }}">All reels on Instagram <span aria-hidden="true">↗</span></a>
+        </p>
+      {%- endif -%}
+    </div>
+  </section>
+{%- elsif request.design_mode -%}
+  <p class="launch-shell">Add a public Instagram Reel link to display it here.</p>
+{%- endif -%}
+
+{% stylesheet %}
+  .launch-reels {
+    padding-block: clamp(36px, 6vw, 84px);
+    background: var(--launch-bone);
+    border-block-start: 1px solid var(--launch-line);
+  }
+
+  .launch-reels__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 360px));
+    justify-content: center;
+    gap: clamp(20px, 3vw, 36px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .launch-reels__card {
+    min-width: 0;
+  }
+
+  .launch-reels__card iframe {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 9 / 17;
+    border: 0;
+    background: #fff;
+  }
+
+  .launch-reels__card a,
+  .launch-reels__profile a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    color: inherit;
+    text-underline-offset: 0.21em;
+  }
+
+  .launch-reels__profile {
+    margin: 14px 0 0;
+    text-align: center;
+  }
+
+  @media (max-width: 749px) {
+    .launch-reels__grid {
+      grid-template-columns: none;
+      grid-auto-columns: min(100%, 340px);
+      grid-auto-flow: column;
+      justify-content: start;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+
+    .launch-reels__card {
+      scroll-snap-align: start;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Instagram reels",
+  "settings": [{ "type": "url", "id": "profile", "label": "Instagram Reels profile link" }],
+  "blocks": [
+    {
+      "type": "reel",
+      "name": "Reel",
+      "settings": [{ "type": "url", "id": "permalink", "label": "Public Instagram Reel link" }]
+    }
+  ],
+  "presets": [{ "name": "Instagram reels" }]
+}
+{% endschema %}

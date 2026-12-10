@@ -11,57 +11,6 @@
   "type": "header",
   "name": "t:names.header",
   "sections": {
-    "179241251975f76e27": {
-      "type": "_blocks",
-      "blocks": {
-        "ai_gen_block_645ce80_CjP7j6": {
-          "type": "ai_gen_block_645ce80",
-          "settings": {
-            "announcement_text": "Fearless from origin • built to survive",
-            "announcement_text_2": "Explore the latest collection",
-            "announcement_text_3": "Designed for the fearless",
-            "announcement_link": "",
-            "scroll_speed": 30,
-            "text_color": "#F4F2ED",
-            "background_color": "#101012",
-            "bar_height": 40,
-            "desktop_width_percent": 100
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_645ce80_CjP7j6"
-      ],
-      "settings": {
-        "content_direction": "row",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "flex-start",
-        "vertical_alignment": "center",
-        "align_baseline": false,
-        "horizontal_alignment_flex_direction_column": "flex-start",
-        "vertical_alignment_flex_direction_column": "flex-start",
-        "gap": 0,
-        "section_width": "full-width",
-        "section_height": "",
-        "section_height_custom": 50,
-        "background_media": "none",
-        "background_color": "",
-        "video_position": "cover",
-        "background_image_position": "cover",
-        "toggle_overlay": false,
-        "overlay_color": "#00000026",
-        "overlay_style": "solid",
-        "gradient_direction": "to top",
-        "border": "none",
-        "border_width": 1,
-        "border_opacity": 100,
-        "border_color": "",
-        "border_radius": 0,
-        "padding-block-start": 0,
-        "padding-block-end": 0
-      }
-    },
     "header_section": {
       "type": "header",
       "blocks": {
@@ -79,14 +28,14 @@
           "type": "_header-menu",
           "static": true,
           "settings": {
-            "menu": "main-menu",
+            "menu": "launch-main",
             "background_color": "{{ settings.color_palette.background }}",
             "text_color": "",
             "type_font_primary_size": "0.875rem",
             "menu_font_style": "inverse",
             "type_font_primary_link": "accent",
-            "type_case_primary_link": "uppercase",
-            "menu_style": "featured_products",
+            "type_case_primary_link": "none",
+            "menu_style": "text",
             "featured_products_aspect_ratio": "4 / 5",
             "featured_collections_aspect_ratio": "16 / 9",
             "image_border_radius": 0,
@@ -102,15 +51,15 @@
       },
       "settings": {
         "logo_position": "center",
-        "menu_position": "center",
-        "menu_row": "bottom",
+        "menu_position": "left",
+        "menu_row": "top",
         "customer_account_menu": "customer-account-main-menu",
         "show_search": true,
-        "search_position": "left",
+        "search_position": "right",
         "search_row": "top",
-        "show_country": true,
+        "show_country": false,
         "country_selector_style": false,
-        "show_language": true,
+        "show_language": false,
         "localization_font": "heading",
         "localization_font_size": "1.125rem",
         "localization_position": "right",
@@ -121,13 +70,13 @@
         "divider_width": 0,
         "divider_size": "page-width",
         "divider_color": "",
-        "border_width": 0,
-        "bottom_border_color": "",
+        "border_width": 1,
+        "bottom_border_color": "#d2d2cf",
         "actions_display_style": "icon",
         "actions_font_size": "0.875rem",
         "actions_font": "body",
         "actions_text_case": "none",
-        "background_color_top": "#ffffff",
+        "background_color_top": "#e6e6e3",
         "text_color_top": "#111111",
         "background_color_bottom": "{{ settings.color_palette.color1 }}",
         "text_color_bottom": "",
@@ -147,7 +96,6 @@
     }
   },
   "order": [
-    "179241251975f76e27",
     "header_section"
   ]
 }

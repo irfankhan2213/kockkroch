@@ -7,11 +7,16 @@
 >
   <head>
     {%- if settings.favicon != blank -%}
-      <link
-        rel="icon"
-        type="image/png"
-        href="{{ settings.favicon | image_url: width: 32, height: 32 }}"
-      >
+      {% assign icon_sizes = '32,64,192' | split: ',' %}
+      {% for size in icon_sizes %}
+        {% assign icon_size = size | plus: 0 %}
+        <link
+          rel="icon"
+          type="image/png"
+          sizes="{{ icon_size }}x{{ icon_size }}"
+          href="{{ settings.favicon | image_url: width: icon_size, height: icon_size }}"
+        >
+      {% endfor %}
     {%- endif -%}
 
     {% comment %}
@@ -42,7 +47,10 @@
     {%- render 'scripts' -%}
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
-    {{ 'k13-drop13.css' | asset_url | stylesheet_tag }}
+    {{ 'launch.css' | asset_url | stylesheet_tag }}
+    {% if request.page_type == 'index' or request.design_mode %}
+      <script type="module" src="{{ 'launch-film.js' | asset_url }}"></script>
+    {% endif %}
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
@@ -51,12 +59,11 @@
     {{ content_for_header }}
   </head>
 
-  <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
-    {% render 'kockkroch-intro' %}
+  <body class="template-{{ request.page_type }} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+    {% if settings.enable_intro_animation %}{% render 'kockkroch-intro' %}{% endif %}
+    {% render 'chat-drawer' %}
 
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
-
-    {% render 'chat-drawer' %}
 
     <div class="page-wrapper">
       <div id="header-group">
