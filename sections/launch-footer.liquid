@@ -1,0 +1,35 @@
+<footer class="launch-footer">
+  <div class="launch-shell launch-footer__inner">
+    <a class="launch-footer__brand" href="{{ routes.root_url }}">KOCK KROCH</a>
+    <div class="launch-footer__links">
+      {% if section.settings.menu.links != blank %}
+        <nav aria-label="Footer">
+          {% for item in section.settings.menu.links %}
+            <a href="{{ item.url }}">{{ item.title | escape }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+      {% if shop.policies != blank %}
+        <nav aria-label="Store policies">
+          {% for policy in shop.policies %}
+            {% if policy.body != blank %}
+              <a href="{{ policy.url }}">{{ policy.title | escape }}</a>
+            {% endif %}
+          {% endfor %}
+        </nav>
+      {% endif %}
+    </div>
+    <p class="launch-footer__copyright">© {{ 'now' | date: '%Y' }} KOCK KROCH</p>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Launch footer",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Footer navigation" }
+  ],
+  "presets": [{ "name": "Launch footer" }]
+}
+{% endschema %}
