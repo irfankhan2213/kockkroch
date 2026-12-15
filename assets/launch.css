@@ -237,7 +237,7 @@
   letter-spacing: -.08em;
   animation: launch-intro-rise .42s .06s cubic-bezier(.22, 1, .36, 1) both;
 }
-.launch-wordmark--intro { width: 100%; }
+.launch-intro__svg { display: block; width: 100%; height: auto; }
 .launch-intro__bar {
   position: relative;
   width: min(56vw, 240px);
