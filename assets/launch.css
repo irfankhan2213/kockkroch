@@ -358,6 +358,7 @@
 .launch-motion__stage {
   position: absolute;
   inset: 0 0 4%;
+  mix-blend-mode: multiply;
 }
 .launch-motion__stage::before {
   content: '';
