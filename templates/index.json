@@ -25,7 +25,7 @@
     "story": {
       "type": "launch-story",
       "settings": {
-        "image": "shopify://shop_images/kk-story-genz.jpg"
+        "image": "shopify://shop_images/kock-kroch-monochrome-lookbook.webp"
       }
     },
     "drop": {
@@ -76,7 +76,7 @@
           "settings": {
             "code": "K001",
             "name": "Relaxed Crewneck",
-            "image": "shopify://shop_images/kk-look-k001-genz.jpg"
+            "image": "shopify://shop_images/kk-look-k001-genz-v2.jpg"
           }
         },
         "k002": {
@@ -92,7 +92,7 @@
           "settings": {
             "code": "K003",
             "name": "Regular Hoodie",
-            "image": "shopify://shop_images/kk-look-k003-genz.jpg"
+            "image": "shopify://shop_images/kk-look-k003-genz-v2.jpg"
           }
         },
         "k005": {
@@ -100,7 +100,7 @@
           "settings": {
             "code": "K005",
             "name": "Regular Zip Hoodie",
-            "image": "shopify://shop_images/kk-look-k005-genz.jpg"
+            "image": "shopify://shop_images/kk-look-k005-genz-v2.jpg"
           }
         }
       },
