@@ -222,7 +222,7 @@
   font: 600 .68rem/1 var(--font-body--family);
   letter-spacing: .2em;
   text-transform: uppercase;
-  animation: launch-intro-rise .36s cubic-bezier(.22, 1, .36, 1) both;
+  animation: launch-intro-rise .26s cubic-bezier(.22, 1, .36, 1) both;
 }
 .launch-intro__dot {
   width: 6px;
@@ -235,7 +235,7 @@
   text-align: center;
   font: 800 clamp(2.1rem, 8vw, 3.8rem)/.88 var(--font-heading--family);
   letter-spacing: -.08em;
-  animation: launch-intro-rise .42s .06s cubic-bezier(.22, 1, .36, 1) both;
+  animation: launch-intro-rise .32s cubic-bezier(.22, 1, .36, 1) both;
 }
 .launch-intro__svg { display: block; width: 100%; height: auto; }
 .launch-intro__bar {
@@ -261,7 +261,7 @@
 }
 .launch-intro-active .launch-hero__stage--motion .launch-hero__model { animation-play-state: paused; }
 @keyframes launch-intro-rise {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: .35; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes launch-intro-fill {
