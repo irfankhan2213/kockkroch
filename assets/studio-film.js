@@ -15,6 +15,10 @@ class StudioFilm extends HTMLElement {
       (video.canPlayType('application/vnd.apple.mpegurl') ? video.dataset.stream : '');
     let triedFallback = false;
     let requested = false;
+    const cover = () => { this.dataset.cover = ''; };
+    const reveal = () => {
+      if (requested && !video.paused && video.readyState >= 2) delete this.dataset.cover;
+    };
 
     const clear = () => {
       clearTimeout(timer);
@@ -23,6 +27,10 @@ class StudioFilm extends HTMLElement {
     const stop = () => {
       requested = false;
       video.pause();
+      if (this.hasAttribute('data-cover')) {
+        button.hidden = false;
+        video.controls = false;
+      }
       clear();
     };
     const fail = () => {
@@ -35,6 +43,9 @@ class StudioFilm extends HTMLElement {
         return;
       }
       stop();
+      cover();
+      button.hidden = false;
+      video.controls = false;
       if (direct) direct.hidden = false;
       status.textContent = 'Unable to play inline.';
     };
@@ -60,6 +71,7 @@ class StudioFilm extends HTMLElement {
       });
     };
 
+    cover();
     button.hidden = false;
     video.controls = false;
     button.addEventListener('click', (event) => {
@@ -70,6 +82,11 @@ class StudioFilm extends HTMLElement {
     video.addEventListener('playing', () => {
       clear();
       if (direct) direct.hidden = true;
+      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal);
+      else reveal();
+    }, { signal });
+    video.addEventListener('timeupdate', () => {
+      if (this.hasAttribute('data-cover') && video.currentTime > 0) reveal();
     }, { signal });
     video.addEventListener('waiting', waiting, { signal });
     video.addEventListener('error', fail, { signal });
@@ -77,6 +94,8 @@ class StudioFilm extends HTMLElement {
       if (video.paused && !video.error) { requested = false; clear(); }
     }, { signal });
     video.addEventListener('ended', () => {
+      requested = false;
+      cover();
       clear();
       button.hidden = false;
       video.controls = false;

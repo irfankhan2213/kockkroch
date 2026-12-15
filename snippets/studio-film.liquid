@@ -25,6 +25,8 @@
 -%}
 <studio-film class="studio-film{% if film.aspect_ratio > 1 %} studio-film--wide{% endif %}">
   <video
+    width="{{ film.preview_image.width }}"
+    height="{{ film.preview_image.height }}"
     controls
     playsinline
     muted
