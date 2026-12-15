@@ -9,7 +9,7 @@
 {% liquid
   assign maximum_width = 3600
   case placement
-    when 'header'
+    when 'header', 'intro'
       assign maximum_width = 720
     when 'footer'
       assign maximum_width = 3200

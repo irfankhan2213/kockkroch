@@ -14,8 +14,11 @@ class LaunchMotion extends HTMLElement {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const saveData = navigator.connection?.saveData === true;
     const sessionKey = 'kk-entrance:' + walk.dataset.hd?.split('?')[0].split('/').slice(-2).join('/');
+    const isBackForward = performance.getEntriesByType?.('navigation')?.[0]?.type === 'back_forward';
     let arrived = this.arrived || false;
-    try { arrived ||= sessionStorage.getItem(sessionKey) === 'seen'; } catch {}
+    if (isBackForward) {
+      try { arrived ||= sessionStorage.getItem(sessionKey) === 'seen'; } catch {}
+    }
     let active = arrived ? pose : walk;
     let paused = false;
     let visible = false;
@@ -157,6 +160,11 @@ class LaunchMotion extends HTMLElement {
         active.pause();
         return;
       }
+      if (document.documentElement.classList.contains('launch-intro-active')) {
+        load(walk);
+        load(pose);
+        return;
+      }
       if (outstanding === active || !active.paused) return;
       const video = active;
       load(video);
@@ -254,6 +262,7 @@ class LaunchMotion extends HTMLElement {
     reduced.addEventListener('change', play, { signal });
     document.addEventListener('visibilitychange', play, { signal });
     window.addEventListener('pageshow', play, { signal });
+    window.addEventListener('launch:intro-done', play, { signal });
     signal.addEventListener('abort', () => {
       clearTimeout(startTimer);
       cancelAnimationFrame(callback);

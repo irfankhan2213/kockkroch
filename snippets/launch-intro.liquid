@@ -1,0 +1,55 @@
+{% doc %}
+  Fast pre-hero editorial curtain that preloads page assets and triggers hero motion on exit.
+{% enddoc %}
+<div class="launch-intro" data-launch-intro aria-hidden="true">
+  <div class="launch-intro__inner">
+    <span class="launch-intro__kicker">
+      <span class="launch-intro__dot"></span>
+      Drop 01
+    </span>
+    <div class="launch-intro__mark">
+      {% if settings.launch_wordmark != blank %}
+        {% render 'launch-wordmark', wordmark: settings.launch_wordmark, label: 'KOCK KROCH', placement: 'intro' %}
+      {% else %}
+        <span>KOCK KROCH</span>
+      {% endif %}
+    </div>
+    <span class="launch-intro__bar"></span>
+  </div>
+</div>
+<script>
+  (() => {
+    const el = document.currentScript?.previousElementSibling;
+    if (!el) return;
+    const nav = performance.getEntriesByType?.('navigation')?.[0];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || nav?.type === 'back_forward') {
+      el.remove();
+      return;
+    }
+    const doc = document.documentElement;
+    doc.classList.add('launch-intro-active');
+    const start = performance.now();
+    let done = false;
+    let waitTimer;
+    let capTimer;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(waitTimer);
+      clearTimeout(capTimer);
+      el.dataset.state = 'exit';
+      setTimeout(() => {
+        doc.classList.remove('launch-intro-active');
+        window.dispatchEvent(new CustomEvent('launch:intro-done'));
+        el.remove();
+      }, 280);
+    };
+    const scheduleExit = () => {
+      const remaining = Math.max(0, 720 - (performance.now() - start));
+      waitTimer = setTimeout(finish, remaining);
+    };
+    if (document.readyState === 'complete') scheduleExit();
+    else addEventListener('load', scheduleExit, { once: true });
+    capTimer = setTimeout(finish, 1250);
+  })();
+</script>

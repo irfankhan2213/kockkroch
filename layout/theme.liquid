@@ -67,6 +67,9 @@
   </head>
 
   <body class="template-{{ request.page_type }} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+    {% if request.page_type == 'index' and request.design_mode == false %}
+      {% render 'launch-intro' %}
+    {% endif %}
     {% render 'chat-drawer' %}
 
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}

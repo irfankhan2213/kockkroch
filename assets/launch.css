@@ -197,6 +197,81 @@
   width: calc(var(--launch-wordmark-height) * var(--launch-wordmark-ratio));
 }
 
+.launch-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: var(--launch-gutter);
+  background: var(--launch-ink);
+  color: var(--launch-bone);
+  transition: transform .28s cubic-bezier(.77, 0, .175, 1);
+  pointer-events: none;
+}
+.launch-intro__inner {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(74vw, 440px);
+}
+.launch-intro__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 600 .68rem/1 var(--font-body--family);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  animation: launch-intro-rise .36s cubic-bezier(.22, 1, .36, 1) both;
+}
+.launch-intro__dot {
+  width: 6px;
+  height: 6px;
+  background: #ef4939;
+}
+.launch-intro__mark {
+  width: 100%;
+  overflow: hidden;
+  text-align: center;
+  font: 800 clamp(2.1rem, 8vw, 3.8rem)/.88 var(--font-heading--family);
+  letter-spacing: -.08em;
+  animation: launch-intro-rise .42s .06s cubic-bezier(.22, 1, .36, 1) both;
+}
+.launch-wordmark--intro { width: 100%; }
+.launch-intro__bar {
+  position: relative;
+  width: min(56vw, 240px);
+  height: 1px;
+  background: #ffffff26;
+  overflow: hidden;
+}
+.launch-intro__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--launch-bone);
+  transform-origin: left center;
+  animation: launch-intro-fill .68s .08s cubic-bezier(.22, 1, .36, 1) both;
+}
+.launch-intro[data-state='exit'] { transform: translateY(-100%); }
+.launch-intro[data-state='exit'] .launch-intro__inner {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity .16s ease, transform .18s ease;
+}
+.launch-intro-active .launch-hero__stage--motion .launch-hero__model { animation-play-state: paused; }
+@keyframes launch-intro-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes launch-intro-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch-intro { display: none; }
+}
+
 .launch-kicker {
   margin: 0 0 8px;
   color: var(--launch-muted);
