@@ -10,13 +10,7 @@
   {
     "name": "Drop navigation",
     "settings": [
-      { "type": "collection", "id": "launch_nav_collection", "label": "Collection in Shop menu" },
-      { "type": "header", "content": "Private review" },
-      { "type": "checkbox", "id": "launch_studio_review", "label": "Enable the studio preview catalog", "info": "For the unpublished review theme only. Turn off before release to use the Shopify catalog and checkout.", "default": false },
-      { "type": "image_picker", "id": "launch_nav_k001_photo", "label": "K001 photo" },
-      { "type": "image_picker", "id": "launch_nav_k002_photo", "label": "K002 photo" },
-      { "type": "image_picker", "id": "launch_nav_k003_photo", "label": "K003 photo" },
-      { "type": "image_picker", "id": "launch_nav_k005_photo", "label": "K005 photo" }
+      { "type": "collection", "id": "launch_nav_collection", "label": "Collection in Shop menu" }
     ]
   },
   {
@@ -76,51 +70,6 @@
         "type": "image_picker",
         "id": "favicon",
         "label": "t:settings.favicon"
-      }
-    ]
-  },
-  {
-    "name": "KOCKKROCH Intro Animation",
-    "settings": [
-      {
-        "type": "checkbox",
-        "id": "enable_intro_animation",
-        "label": "Enable Cinematic Intro Animation",
-        "default": true
-      },
-      {
-        "type": "select",
-        "id": "intro_frequency",
-        "label": "Display Frequency",
-        "options": [
-          {
-            "value": "always",
-            "label": "Every visit & page reload"
-          },
-          {
-            "value": "once_per_session",
-            "label": "Once per browser session"
-          }
-        ],
-        "default": "always"
-      },
-      {
-        "type": "text",
-        "id": "intro_watermark",
-        "label": "Ambient Watermark Number",
-        "default": "013"
-      },
-      {
-        "type": "text",
-        "id": "intro_date",
-        "label": "Roman Date / Emblem Code",
-        "default": "III.XVI.MMXXVI"
-      },
-      {
-        "type": "text",
-        "id": "intro_tagline",
-        "label": "Tagline / Manifesto",
-        "default": "FEARLESS FROM ORIGIN • BUILT TO SURVIVE • CALIFORNIA"
       }
     ]
   },

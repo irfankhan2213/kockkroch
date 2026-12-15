@@ -3,7 +3,7 @@
 {% liquid
   assign block_settings = block.settings
   assign product = closest.product
-  if request.visual_preview_mode and product == blank
+  if request.visual_punpriced_style and product == blank
     assign product = collections.all.products.first
   endif
 
@@ -36,8 +36,8 @@
   endif
 %}
 
-{% capture review_mode %}{% render 'launch-preview-only', item: product %}{% endcapture %}
-{% if review_mode != blank %}
+{% capture unpriced_style %}{% render 'launch-price-guard', item: product %}{% endcapture %}
+{% if unpriced_style != blank %}
   <div {{ block.shopify_attributes }}>{% render 'launch-size-enquiry', item: product %}</div>
 {% else %}
 <span

@@ -6,7 +6,7 @@
   assign emblem = artwork | default: images['kock-kroch-studio-k003-detail.webp']
   assign drop = collections['launch-drop']
   assign shop_url = routes.root_url | append: '#LaunchCollection'
-  if drop.products != blank and settings.launch_studio_review == false
+  if drop.products != blank
     assign shop_url = drop.url
   endif
 -%}

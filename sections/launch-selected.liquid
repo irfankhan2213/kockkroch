@@ -1,0 +1,28 @@
+{%- liquid
+  assign piece = section.settings.product
+  assign drop = settings.launch_nav_collection | default: collections['launch-drop']
+-%}
+<section class="launch-shell launch-collection kk-selected">
+  {% if piece != blank %}
+    <a class="kk-selected__photo" href="{{ piece.url }}">
+      {{ piece.featured_image | image_url: width: 1280 | image_tag: loading: 'eager', widths: '360, 540, 780, 940, 1280', sizes: '(min-width: 1000px) 560px, (min-width: 750px) 45vw, 92vw', alt: piece.title }}
+    </a>
+    <div>
+      <p class="launch-kicker">{{ piece.metafields.launch.fit.value | escape }}</p>
+      <h1>{{ piece.title | escape }}</h1>
+      <p>{{ piece.price | money_without_trailing_zeros }}</p>
+      <div class="rte">{{ piece.description }}</div>
+      <a class="launch-button" href="{{ piece.url }}">Choose size <span aria-hidden="true">↗</span></a>
+      <a class="launch-text-link" href="{{ drop.url }}">All pieces <span aria-hidden="true">↗</span></a>
+    </div>
+  {% else %}
+    <h1>{{ drop.title | escape }}</h1>
+    <a class="launch-button" href="{{ drop.url }}">Shop all pieces <span aria-hidden="true">↗</span></a>
+  {% endif %}
+</section>
+{% schema %}
+{
+  "name": "Selected piece",
+  "settings": [{ "type": "product", "id": "product", "label": "Product" }]
+}
+{% endschema %}

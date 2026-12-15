@@ -24,30 +24,28 @@
   assign brand_name = 'KOCK KROCH'
   assign og_description = page_description | default: shop.description | default: brand_name
   assign canonical = canonical_url
-  assign preview_piece = false
-  if request.page_type == 'collection' and template.suffix contains 'k00' and settings.launch_studio_review
-    assign preview_piece = true
-  endif
-  if preview_piece
-    assign canonical = request.origin | append: request.path | append: '?view=' | append: template.suffix
-    assign og_url = canonical
-    assign preview_image_key = 'launch_nav_' | append: template.suffix | append: '_photo'
-    assign page_image = settings[preview_image_key] | default: settings.launch_share_image
-    case template.suffix
-      when 'k001'
-        assign og_title = 'K001 Relaxed Crewneck'
-      when 'k002'
-        assign og_title = 'K002 Relaxed Hoodie'
-      when 'k003'
-        assign og_title = 'K003 Regular Hoodie'
-      when 'k005'
-        assign og_title = 'K005 Regular Zip Hoodie'
-    endcase
-    assign og_description = og_title | append: ' | KOCK KROCH studio preview'
-  elsif request.page_type == 'collection' and settings.launch_studio_review
-    assign og_title = 'Launch Drop'
-    assign og_description = 'Compare all four KOCK KROCH silhouettes in Drop 01.'
-    assign page_image = settings.launch_share_image
+  if request.page_type == 'collection' and template.suffix contains 'k00'
+    capture selected_path
+      render 'launch-piece-url', code: template.suffix
+    endcapture
+    if selected_path != blank
+      assign canonical = request.origin | append: selected_path
+      assign og_url = canonical
+      assign selected_handle = selected_path | split: '/' | last
+      assign selected_piece = all_products[selected_handle]
+      assign og_title = selected_piece.title
+      assign page_image = selected_piece.featured_image
+      assign og_description = selected_piece.description | strip_html | truncate: 155
+    endif
+  elsif request.page_type == 'list-collections' or collection.handle == 'frontpage' or collection.handle == 'all'
+    assign series = collections['launch-drop']
+    if series != blank
+      assign canonical = request.origin | append: series.url
+      assign og_url = canonical
+      assign og_title = series.title
+      assign og_description = series.description | strip_html | strip
+      assign page_image = series.featured_image
+    endif
   elsif request.page_type == 'index'
     assign og_title = 'KOCK KROCH | Launch Drop'
     assign og_description = 'Shop KOCK KROCH Drop 01. Four black streetwear pieces in 340 GSM fleece, from a relaxed crewneck to pullovers and a full-zip hoodie.'
@@ -69,7 +67,7 @@
   endif
 %}
 
-{% if settings.launch_studio_review or theme.role == 'unpublished' or theme.role == 'development' %}
+{% if theme.role == 'unpublished' or theme.role == 'development' %}
   <meta name="robots" content="noindex,nofollow">
 {% endif %}
 <meta
@@ -154,7 +152,7 @@
   href="{{ canonical | escape }}"
 >
 
-{% if page_description or request.page_type == 'index' or request.page_type == 'page' or settings.launch_studio_review %}
+{% if page_description or request.page_type == 'index' or request.page_type == 'page' or request.page_type == 'collection' or request.page_type == 'list-collections' %}
   <meta
     name="description"
     content="{{ og_description | escape }}"

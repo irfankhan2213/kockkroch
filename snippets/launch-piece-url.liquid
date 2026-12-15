@@ -4,16 +4,12 @@
 {% enddoc %}
 {%- liquid
   assign style_code = code | upcase
-  if settings.launch_studio_review
-    render 'launch-draft-path', title: style_code
-  else
-    assign series = settings.launch_nav_collection | default: collections['launch-drop']
-    for garment in series.products
-      assign key = garment.title | split: ' ' | first | upcase
-      if key == style_code
-        echo garment.url
-        break
-      endif
-    endfor
-  endif
+  assign series = settings.launch_nav_collection | default: collections['launch-drop']
+  for garment in series.products
+    assign key = garment.title | split: ' ' | first | upcase
+    if key == style_code
+      echo garment.url
+      break
+    endif
+  endfor
 -%}

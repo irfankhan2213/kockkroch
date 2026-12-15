@@ -1,40 +1,21 @@
 {%- doc -%}
   Shared Shop disclosure and menu drawer. An empty capture leaves Shopify's
-  normal menu link untouched. Draft links only exist in the review theme.
+  normal menu link untouched.
   @param {string} placement - desktop, mobile, footer, related or search
 {%- enddoc -%}
 {%- liquid
   assign drop = settings.launch_nav_collection | default: collections['launch-drop']
   assign contents = drop.products
-  assign preview = false
-  if settings.launch_studio_review
-    assign contents = 'K001 Relaxed Crewneck|K002 Relaxed Hoodie|K003 Regular Hoodie|K005 Regular Zip Hoodie' | split: '|'
-    assign preview = true
-  endif
 -%}
 {%- capture items -%}
   {%- for piece in contents limit: 4 -%}
     {%- liquid
-      if preview
-        assign title = piece
-        assign style = title | split: ' ' | first | downcase
-        assign key = style | prepend: 'launch_nav_'
-        assign photo_key = key | append: '_photo'
-        assign photo = settings[photo_key]
-        capture url
-          render 'launch-draft-path', title: title
-        endcapture
-      else
-        assign title = piece.title
-        assign style = title | split: ' ' | first | downcase
-        assign photo = piece.featured_image
-        assign url = piece.url
-      endif
+      assign title = piece.title
+      assign style = title | split: ' ' | first | downcase
+      assign photo = piece.featured_image
+      assign url = piece.url
       assign code = title | split: ' ' | first
       assign url = url | strip
-      if placement == 'related' and template.suffix == style
-        continue
-      endif
       if code.size == 4 and code contains 'K00'
         assign title = title | remove_first: code | strip
       else
@@ -42,7 +23,7 @@
       endif
     -%}
     {%- if url != blank -%}
-      <li{% if placement == 'search' %} data-style="{{ code | escape }} {{ title | escape }}"{% endif %}>
+      <li>
         <a href="{{ url | escape }}"{% if url == product.url or template.suffix == style %} aria-current="page"{% endif %}>
           {%- if photo and placement != 'footer' -%}
             {{ photo | image_url: width: 300 | image_tag: widths: '96, 150, 200, 300', sizes: '(min-width: 1000px) 94px, 64px', loading: 'lazy', alt: '' }}

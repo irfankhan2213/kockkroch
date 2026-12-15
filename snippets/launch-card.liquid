@@ -1,21 +1,15 @@
 {% doc %}
   Shared launch card for the homepage, collection and the other pieces on a product page.
   @param {product} [item] - Storefront product
-  @param {block} [draft] - Configured style and photos in a private theme
   @param {boolean} [eager] - Preload the first visible product
   @param {boolean} [pair] - Related products layout
 {% enddoc %}
 {%- liquid
-  assign url = item.url
-  if draft
-    capture url
-      render 'launch-draft-path', title: draft.settings.title
-    endcapture
-  endif
-  assign title = item.title | default: draft.settings.title
-  assign front = item.featured_image | default: draft.settings.image
-  assign back = item.images[1] | default: draft.settings.back
-  assign fit = item.metafields.launch.fit.value | default: draft.settings.fit
+  assign url = item.url | split: '?' | first
+  assign title = item.title
+  assign front = item.featured_image
+  assign back = item.images[1]
+  assign fit = item.metafields.launch.fit.value
   assign code = title | split: ' ' | first
   assign name = title
   if code.size == 4 and code contains 'K00'
@@ -33,7 +27,7 @@
   endif
 -%}
 {% if url != blank %}
-  <li class="launch-card" {% if draft %}{{ draft.shopify_attributes }}{% endif %}>
+  <li class="launch-card">
     <a href="{{ url | strip | escape }}" class="launch-card__link" aria-label="{{ title | escape }}{% if item.price > 0 %}, {{ item.price | money | strip_html | escape }}{% endif %}">
       <div class="launch-card__media">
         {% if front %}
@@ -49,7 +43,7 @@
       <div class="launch-card__description">
         <div>
           {% if fit != blank %}<p class="launch-kicker">{{ fit | escape }}</p>{% endif %}
-          {% if request.page_type == 'collection' %}
+          {% if request.page_type == 'collection' or request.page_type == 'list-collections' or request.page_type == 'search' %}
             <h2>{{ name | escape }}</h2>
           {% else %}
             <h3>{{ name | escape }}</h3>

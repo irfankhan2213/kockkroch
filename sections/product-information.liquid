@@ -27,8 +27,8 @@
 {% render 'deferred-media-product-model-styles' %}
 {% render 'deferred-media-video-styles' %}
 
-{% capture review_mode %}{% render 'launch-preview-only', item: closest.product %}{% endcapture %}
-{% if section.settings.enable_sticky_add_to_cart and review_mode == blank %}
+{% capture unpriced_style %}{% render 'launch-price-guard', item: closest.product %}{% endcapture %}
+{% if section.settings.enable_sticky_add_to_cart and unpriced_style == blank %}
   {% render 'fly-to-cart-styles' %}
 
   {% liquid
@@ -449,12 +449,6 @@
       "label": "t:settings.enable_sticky_add_to_cart",
       "default": true
     },
-    { "type": "header", "content": "Studio films" },
-    { "type": "paragraph", "content": "Optional studio cuts. Leave blank to use the video in each product’s gallery." },
-    { "type": "video", "id": "studio_film_k001", "label": "K001 relaxed crewneck" },
-    { "type": "video", "id": "studio_film_k002", "label": "K002 relaxed hoodie" },
-    { "type": "video", "id": "studio_film_k003", "label": "K003 regular hoodie" },
-    { "type": "video", "id": "studio_film_k005", "label": "K005 regular zip hoodie" },
     {
       "type": "color",
       "id": "background_color",

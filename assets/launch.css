@@ -875,3 +875,21 @@ body:has(.launch-film-dialog[open]), body:has(.launch-reels__player:popover-open
 @media (prefers-reduced-motion: reduce) {
   .launch-hero__teaser { visibility: hidden; }
 }
+
+.kk-selected { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 440px); align-items: center; justify-content: center; gap: clamp(30px, 6vw, 110px); }
+  .kk-selected__photo img { width: 100%; height: auto; display: block; }
+  .kk-selected h1 { text-transform: uppercase; letter-spacing: -.055em; line-height: .98; font-size: clamp(2.45rem, 5vw, 4.8rem); margin: 14px 0; }
+  .kk-selected .rte { margin-block: 24px; }
+  .kk-selected .launch-text-link { margin-inline-start: 18px; }
+  @media (max-width: 749px) { .kk-selected { grid-template-columns: minmax(0, 470px); } }
+.search-page__header .search-page-input__parent .search-page-input {
+  color: #131312;
+  background: #fff;
+  caret-color: #131312;
+  border: 0;
+  border-radius: 0;
+  font-size: 1rem;
+}
+.search-page__header .search-page-input__parent .search-page-input::placeholder { color: #545450; opacity: 1; }
+.search-page__header .search-page-input__parent .search__icon,
+.search-page__header .search-page-input__parent .search__reset-button { color: #131312; background-color: transparent; }

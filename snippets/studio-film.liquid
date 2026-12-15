@@ -1,12 +1,8 @@
 {% doc %}
   Tap-to-play product film, with the actual first frame available to Safari before playback.
   @param {video} film - Shopify product video
-  @param {string} [film_title] - Style name when shown outside a product template.
 {% enddoc %}
 {%- liquid
-  assign code = product.title | split: ' ' | first | downcase
-  assign film_key = 'studio_film_' | append: code
-  assign film = section.settings[film_key] | default: film
   assign hls = film.sources | where: 'format', 'm3u8' | first
   assign files = film.sources | where: 'format', 'mp4' | sort: 'height'
   assign hd = files | last
@@ -16,7 +12,7 @@
       assign fallback = file
     endif
   endfor
-  assign label = film_title | default: product.title | append: ' studio film'
+  assign label = product.title | append: ' studio film'
   capture stream_url
     render 'launch-video-url', url: hls.url
   endcapture

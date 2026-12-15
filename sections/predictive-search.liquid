@@ -4,6 +4,27 @@
 {% render 'predictive-search-styles' %}
 
 {%- if predictive_search.performed or search.performed -%}
+  {% liquid
+    assign studio_products = predictive_search.resources.products
+    unless predictive_search.performed
+      assign studio_products = search.results | where: 'object_type', 'product'
+    endunless
+    assign catalogue = settings.launch_nav_collection
+    if catalogue.products_count > 0
+      assign candidates = studio_products | map: 'id'
+      assign studio_products = '' | split: ','
+      assign studio_query = predictive_search.terms | default: search.terms
+      for garment in catalogue.products
+        capture include_piece
+          render 'launch-match', item: garment, terms: studio_query, matches: candidates
+        endcapture
+        if include_piece == 'match'
+          assign matched = catalogue.products | where: 'id', garment.id
+          assign studio_products = studio_products | concat: matched
+        endif
+      endfor
+    endif
+  %}
   <div
     id="predictive-search-results"
     class="predictive-search-dropdown"
@@ -17,13 +38,13 @@
       data-search-results
     >
       {% if predictive_search.performed %}
-        {% assign search_results_count = predictive_search.resources.products.size
+        {% assign search_results_count = studio_products.size
           | plus: predictive_search.resources.pages.size
           | plus: predictive_search.resources.articles.size
           | plus: predictive_search.resources.collections.size
         %}
       {% else %}
-        {% assign search_results_count = search.results_count %}
+        {% assign search_results_count = studio_products.size %}
       {% endif %}
 
       <div
@@ -65,10 +86,10 @@
         {% endif %}
 
         {%- if search_results_count > 0 -%}
-          {% if predictive_search.resources.products.size > 0 %}
+          {% if studio_products.size > 0 %}
             {%- liquid
               assign title = 'content.search_results_resource_products' | t
-              assign products = predictive_search.resources.products
+              assign products = studio_products
               render 'predictive-search-products-list', title: title, products: products
             -%}
           {% endif %}
@@ -110,7 +131,7 @@
       {% else %}
         {%- liquid
           assign title = 'content.recently_viewed_products' | t
-          assign products = search.results
+          assign products = studio_products
 
           comment
             Searching for recently viewed products by id doesn't preserve the order of the products.
@@ -125,15 +146,15 @@
 
       {% if predictive_search.performed %}
         {%- if search_results_count > 0 -%}
-          {% assign total_results = predictive_search.resources.products.size
+          {% assign total_results = studio_products.size
             | plus: predictive_search.resources.collections.size
             | plus: predictive_search.resources.pages.size
             | plus: predictive_search.resources.articles.size
           %}
           {% assign single_result_url = null %}
           {% if total_results == 1 %}
-            {% if predictive_search.resources.products.size == 1 %}
-              {% assign single_result_url = predictive_search.resources.products.first.url %}
+            {% if studio_products.size == 1 %}
+              {% assign single_result_url = studio_products.first.url %}
             {% elsif predictive_search.resources.collections.size == 1 %}
               {% assign single_result_url = predictive_search.resources.collections.first.url %}
             {% elsif predictive_search.resources.pages.size == 1 %}

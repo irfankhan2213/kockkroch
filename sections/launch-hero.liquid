@@ -10,7 +10,7 @@
   assign mobile_poster = section.settings.poster_mobile | default: section.settings.film_mobile.preview_image | default: poster
   assign drop = section.settings.collection | default: collections['launch-drop']
   assign shop_link = '#LaunchCollection'
-  if drop.products != blank and settings.launch_studio_review == false
+  if drop.products != blank
     assign shop_link = drop.url
   endif
   assign entrance = section.settings.entrance.sources | where: 'format', 'mp4' | sort: 'height'

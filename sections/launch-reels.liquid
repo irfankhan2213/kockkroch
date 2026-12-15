@@ -10,7 +10,7 @@
         {%- assign reel_url = 'https://www.instagram.com/reel/' | append: reel_id | append: '/' -%}
         {%- assign player = 'LaunchReel-' | append: section.id | append: '-' | append: block.id -%}
         {%- assign label = block.settings.label | default: 'KOCK KROCH Instagram Reel' -%}
-        <li class="launch-reels__card" {{ block.shopify_attributes }}>
+        <li class="launch-reels__card{% if reel_id == 'DfMIdAOz9fF' %} launch-reels__card--landscape{% endif %}" {{ block.shopify_attributes }}>
           {%- if block.settings.cover != blank -%}
             {%- capture card -%}
               {{ block.settings.cover | image_url: width: 720 | image_tag: loading: 'lazy', widths: '220, 340, 480, 640, 720', sizes: '(min-width: 750px) 260px, 44vw', alt: '' }}
@@ -56,6 +56,10 @@
 {%- endif -%}
 
 {% stylesheet %}
+  .launch-reels__card--landscape .launch-reels__tile img {
+    transform: rotate(-90deg) scale(1.78);
+  }
+
   .launch-reels {
     padding-block: clamp(28px, 4vw, 64px);
     background: var(--launch-bone);

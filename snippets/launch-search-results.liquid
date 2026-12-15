@@ -1,0 +1,29 @@
+{% doc %}
+  Display native Shopify search matches using the current catalogue and its canonical URLs.
+  @param {collection} catalogue - Collection chosen for the Shop menu
+{% enddoc %}
+{%- liquid
+  assign terms = search.terms | strip
+  assign matching_ids = search.results | where: 'object_type', 'product' | map: 'id'
+  assign page_matches = search.results | where: 'object_type', 'page'
+-%}
+{%- capture matching_cards -%}
+  {%- for garment in catalogue.products -%}
+    {%- capture matched -%}{% render 'launch-match', item: garment, terms: terms, matches: matching_ids %}{%- endcapture -%}
+    {%- if matched == 'match' -%}
+      {% render 'launch-card', item: garment, eager: true %}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+<section id="ResultsList" class="launch-collection launch-shell" aria-label="Shop search">
+  {% if matching_cards != blank %}
+    {% if terms == blank %}<h2 class="launch-kicker">{{ catalogue.title | escape }}</h2>{% endif %}
+    <ul role="list" class="launch-grid">{{ matching_cards }}</ul>
+  {% elsif page_matches == blank %}
+    <p role="status">No pieces match “{{ terms | escape }}”. Try a style code, crewneck or hoodie.</p>
+    <a href="{{ catalogue.url }}" class="launch-button">Shop all pieces <span aria-hidden="true">↗</span></a>
+  {% endif %}
+  {% for result in page_matches %}
+    <a class="launch-text-link" href="{{ result.url | split: '?' | first | escape }}">{{ result.title | escape }} <span aria-hidden="true">↗</span></a>
+  {% endfor %}
+</section>

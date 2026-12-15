@@ -1,10 +1,9 @@
 {% doc %}
-  Prepare an enquiry about an unpriced style. Never place an order on a review page.
+  Prepare an enquiry about an unpriced style.
   @param {product} [item] - Unpriced product
-  @param {string} [style] - Review page style number
 {% enddoc %}
 {%- liquid
-  assign code = item.title | split: ' ' | first | default: style
+  assign code = item.title | split: ' ' | first
   if item != blank
     for option in item.options_with_values
       assign option_name = option.name | downcase
@@ -12,8 +11,6 @@
         assign sizes = option.values | map: 'name'
       endif
     endfor
-  elsif style != blank
-    assign sizes = 'S,M,L,XL' | split: ','
   endif
 -%}
 {% if pages.contact.url != blank %}
@@ -46,7 +43,7 @@
   document.addEventListener('change', (event) => {
     const input = event.target;
     if (!input.matches('.launch-enquiry input[name="size"]:checked')) return;
-    const link = input.closest('.launch-review__details, .product-information')?.querySelector('[data-fit-enquiry]');
+    const link = input.closest('.product-information')?.querySelector('[data-fit-enquiry]');
     if (!link) return;
     const target = new URL(link.href);
     target.searchParams.set('size', input.value);

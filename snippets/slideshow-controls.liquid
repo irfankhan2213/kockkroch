@@ -114,11 +114,13 @@
                   assign description = media.alt | downcase
                   if media.media_type == 'video' or media.media_type == 'external_video'
                     assign media_label = 'Film'
+                  elsif forloop.index == 5
+                    assign media_label = 'On body'
                   elsif description contains 'close-up' or description contains 'studio detail'
                     assign media_label = 'Close-up'
                   elsif description contains 'back view' or description contains 'back studio'
                     assign media_label = 'Back'
-                  elsif description contains 'front view' or description contains 'front studio'
+                  elsif forloop.first or description contains 'front view' or description contains 'front studio'
                     assign media_label = 'Front'
                   endif
                 endif
@@ -139,10 +141,6 @@
                   assign thumbnail_image = media.preview_image
                   if label_studio_media
                     assign thumbnail_source_width = 258
-                    if media.media_type == 'video'
-                      assign film_key = product.title | split: ' ' | first | downcase | prepend: 'studio_film_'
-                      assign thumbnail_image = section.settings[film_key].preview_image | default: thumbnail_image
-                    endif
                   endif
                   assign focal_point_style = ''
                   if media.presentation.focal_point != blank

@@ -3,9 +3,6 @@
 {% liquid
   assign order = 'logo,menu,localization,search,drawer_search,actions'
   assign show_account = shop.customer_accounts_enabled
-  if settings.launch_studio_review
-    assign show_account = false
-  endif
 
   if show_account
     assign order = 'drawer_search,logo,menu,localization,search,actions'
@@ -88,17 +85,20 @@
     content_for 'block', type: '_header-logo', id: 'header-logo'
   endcapture
 
-  capture menu
-    content_for 'block', type: '_header-menu', id: 'header-menu'
-  endcapture
-
-  capture drawer_menu
-    content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'mobile'
-  endcapture
-
-  capture navigation_bar
-    content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'navigation_bar', transparent: transparent
-  endcapture
+  assign menu_variants = 'desktop,mobile,navigation_bar' | split: ','
+  for menu_variant in menu_variants
+    capture menu_output
+      content_for 'block', type: '_header-menu', id: 'header-menu', variant: menu_variant, transparent: transparent
+    endcapture
+    case menu_variant
+      when 'mobile'
+        assign drawer_menu = menu_output
+      when 'navigation_bar'
+        assign navigation_bar = menu_output
+      else
+        assign menu = menu_output
+    endcase
+  endfor
 
   capture actions
     render 'header-actions', customer_account_menu: section.settings.customer_account_menu, display_style: section.settings.actions_display_style, section: section

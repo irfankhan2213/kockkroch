@@ -1,15 +1,15 @@
 {%- liquid
-  assign drop = collection
-  if request.page_type == 'collection' and collection.handle == 'all' and collections['launch-drop'].products_count > 0
-    assign drop = collections['launch-drop']
-  elsif request.page_type != 'collection'
-    assign drop = section.settings.collection | default: collections['launch-drop']
+  assign drop = section.settings.collection | default: collections['launch-drop']
+  assign collection_page = false
+  if request.page_type == 'collection'
+    assign collection_page = true
+    unless collection.handle == 'all' or collection.handle == 'frontpage'
+      assign drop = collection
+    endunless
+  elsif request.page_type == 'list-collections'
+    assign collection_page = true
   endif
   assign drop_count = drop.products_count | plus: 0
-  if settings.launch_studio_review
-    assign drop_count = 0
-    assign drop = nil
-  endif
   assign related = false
   if request.page_type == 'product'
     assign related = true
@@ -29,14 +29,6 @@
         break
       endif
     endfor
-  elsif settings.launch_studio_review and section.blocks.size > 0 and drop_count == 0
-    assign can_switch = true
-    for entry in section.blocks
-      if entry.settings.back == blank
-        assign can_switch = false
-        break
-      endif
-    endfor
   endif
 -%}
 
@@ -44,7 +36,7 @@
   <section id="LaunchCollection" class="launch-collection launch-shell{% if related %} launch-collection--related{% endif %}" aria-labelledby="LaunchCollectionTitle-{{ section.id }}">
     <header class="launch-section-header">
       <div>
-        {% if request.page_type == 'collection' %}
+        {% if collection_page %}
           <h1 id="LaunchCollectionTitle-{{ section.id }}">{{ drop.title | default: section.settings.heading | escape }}</h1>
           {% if drop.description != blank %}
             <div class="launch-collection__description rte">{{ drop.description }}</div>
@@ -72,7 +64,7 @@
             {% if related and product.id == item.id %}{% continue %}{% endif %}
             {% liquid
               assign eager = false
-              if request.page_type == 'collection' and forloop.index <= 4
+              if collection_page and forloop.index <= 4
                 assign eager = true
               endif
             %}
@@ -83,21 +75,9 @@
           <nav class="launch-pagination" aria-label="Collection pages">{{ paginate | default_pagination }}</nav>
         {% endif %}
       {% endpaginate %}
-    {% elsif section.blocks.size > 0 and settings.launch_studio_review %}
-      <ul class="launch-grid" role="list">
-        {% for block in section.blocks %}
-          {% liquid
-            assign eager = false
-            if request.page_type == 'collection' or forloop.first
-              assign eager = true
-            endif
-          %}
-          {% render 'launch-card', draft: block, eager: eager %}
-        {% endfor %}
-      </ul>
     {% else %}
-      <p class="launch-collection__empty">The drop is coming soon.</p>
-      {% if pages.contact.url %}<a class="launch-button" href="{{ pages.contact.url }}">Ask about the drop <span aria-hidden="true">↗</span></a>{% endif %}
+      <p class="launch-collection__empty">There are no pieces in this selection.</p>
+      {% if pages.contact.url %}<a class="launch-button" href="{{ pages.contact.url }}">Contact us <span aria-hidden="true">↗</span></a>{% endif %}
     {% endif %}
     {% if request.page_type == 'index' and drop_count > 0 %}
       <a class="launch-text-link" href="{{ drop.url }}">View collection <span aria-hidden="true">↗</span></a>
@@ -112,19 +92,6 @@
     { "type": "collection", "id": "collection", "label": "Collection" },
     { "type": "text", "id": "heading", "label": "Fallback title", "default": "Launch Drop" },
     { "type": "text", "id": "description", "label": "Short introduction", "default": "Four cuts. Black 340 GSM fleece." }
-  ],
-  "max_blocks": 4,
-  "blocks": [
-    {
-      "type": "review_product",
-      "name": "Draft product preview",
-      "settings": [
-        { "type": "text", "id": "title", "label": "Draft product name" },
-        { "type": "text", "id": "fit", "label": "Fit" },
-        { "type": "image_picker", "id": "image", "label": "Front view" },
-        { "type": "image_picker", "id": "back", "label": "Back view" }
-      ]
-    }
   ],
   "presets": [{ "name": "Launch collection" }]
 }

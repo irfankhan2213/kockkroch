@@ -1,11 +1,6 @@
 {%- liquid
   assign drop = section.settings.collection | default: collections['launch-drop']
   assign entries = drop.products
-  assign draft_entries = false
-  if settings.launch_studio_review
-    assign entries = section.blocks
-    assign draft_entries = true
-  endif
 -%}
 
 {% if entries != blank %}
@@ -13,20 +8,12 @@
     <ul class="launch-product-rail__list launch-shell" role="list">
       {% for entry in entries limit: 4 %}
         {%- liquid
-          if draft_entries
-            capture item_url
-              render 'launch-draft-path', title: entry.settings.title
-            endcapture
-            assign item_title = entry.settings.title
-            assign item_image = entry.settings.image
-          else
-            assign item_url = entry.url
-            assign item_title = entry.title
-            assign item_image = entry.images[2] | default: entry.featured_image
-          endif
+          assign item_url = entry.url
+          assign item_title = entry.title
+          assign item_image = entry.images[2] | default: entry.featured_image
         -%}
         {% if item_url != blank %}
-          <li {% if draft_entries %}{{ entry.shopify_attributes }}{% endif %}>
+          <li>
             <a class="launch-product-rail__item" href="{{ item_url | strip | escape }}">
               {% if item_image %}
                 {{ item_image | image_url: width: 280 | image_tag: widths: '90, 140, 200, 280', sizes: '(min-width: 750px) 98px, 18vw', loading: 'lazy', alt: '' }}
@@ -54,18 +41,6 @@
   "name": "Launch style links",
   "settings": [
     { "type": "collection", "id": "collection", "label": "Launch collection" }
-  ],
-  "max_blocks": 4,
-  "blocks": [
-    {
-      "type": "review_product",
-      "name": "Draft product preview",
-      "settings": [
-        { "type": "text", "id": "title", "label": "Draft product name" },
-        { "type": "text", "id": "fit", "label": "Fit" },
-        { "type": "image_picker", "id": "image", "label": "Studio image" }
-      ]
-    }
   ],
   "presets": [{ "name": "Launch style links" }]
 }

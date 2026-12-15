@@ -39,9 +39,6 @@
     >
       {{ 'content.search' | t }}
     </h2>
-    {% if settings.launch_studio_review %}
-      {% render 'launch-finder', modal: true %}
-    {% else %}
     <predictive-search-component
       class="predictive-search color-custom-popover{% if class != blank %} {{ class | strip }}{% endif %}"
       style="--product-corner-radius: {{ settings.product_corner_radius | default: 8 | append: 'px' }}; --card-corner-radius: {{ settings.card_corner_radius | default: 8 | append: 'px' }};{% if settings.card_title_case == 'uppercase' %} --title-case: uppercase;{% endif %}"
@@ -140,7 +137,6 @@
         </div>
       </form>
     </predictive-search-component>
-    {% endif %}
   </dialog>
 </dialog-component>
 

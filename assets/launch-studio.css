@@ -68,25 +68,3 @@ details.kk-fit__row { padding-block: 0; border-bottom: 1px solid var(--launch-li
   .kk-fit__row a { font-size: .76rem; }
   .kk-fit__row a + a { margin-inline-start: 10px; }
 }
-
-.search-modal .search-modal__content:has(.kk-finder) { margin-top: clamp(40px, 8vh, 110px); width: min(620px, 94vw); max-height: 85dvh; height: auto; overflow-y: auto; border-radius: 0; }
-.kk-finder { display: block; padding: clamp(18px,3vw,38px); width: 100%; background: var(--launch-bone); color: var(--launch-ink); }
-.kk-finder--page { max-width: 850px; margin: 22px auto 56px; }
-.kk-finder__title, .kk-finder form { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.kk-finder h1 { font-size: clamp(2rem, 4vw, 4rem); line-height: 1.1; font-weight: 660; letter-spacing: -.055em; margin: 0 0 12px; }
-.kk-finder form { border-bottom: 1px solid currentColor; }
-.kk-finder input { min-width: 0; width: 100%; border: 0; border-radius: 0; background: transparent; min-height: 46px; padding-inline: 3px; font: inherit; font-size: 1rem; color: inherit; }
-.kk-finder button { cursor: pointer; min-width: 44px; min-height: 44px; color: inherit; background: none; border: 0; padding: 0; }
-.kk-finder button span { font-size: 1.55rem; line-height: 1; }
-.kk-finder [role='status'] { font-size: .85rem; margin: 20px 0 14px; color: var(--launch-muted); }
-.kk-finder .launch-menu { gap: 12px; }
-.kk-finder .launch-menu li[hidden], .kk-finder button[hidden] { display: none; }
-.kk-finder .launch-menu li > a { font-size: 1.1rem; gap: 15px; }
-.kk-finder .launch-menu li > a img { width: 66px; }
-.kk-finder__reset { text-decoration: underline; text-underline-offset: .3em; }
-.kk-finder :focus-visible { outline: 2px solid var(--launch-red); outline-offset: 2px; }
-@media (max-width: 749px) {
-  .search-modal .search-modal__content:has(.kk-finder) { margin: 0; width: 100%; max-height: 100dvh; }
-  .search-modal .search-modal__content:has(.kk-finder)::backdrop { display: block; background: #0006; }
-}
-.launch-cart-note { font-size: .96rem; line-height: 1.48; text-align: center; max-width: 34ch; margin: 4px auto 8px; color: var(--launch-muted); text-wrap: pretty; }

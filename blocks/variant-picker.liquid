@@ -2,13 +2,13 @@
 
 {% liquid
   assign product_resource = closest.product
-  if request.visual_preview_mode and product_resource == blank
+  if request.visual_punpriced_style and product_resource == blank
     assign product_resource = collections.all.products.first
   endif
 -%}
 
-{% capture review_mode %}{% render 'launch-preview-only', item: product_resource %}{% endcapture %}
-{% unless product_resource == blank or review_mode != blank %}
+{% capture unpriced_style %}{% render 'launch-price-guard', item: product_resource %}{% endcapture %}
+{% unless product_resource == blank or unpriced_style != blank %}
   {% render 'variant-main-picker', product_resource: product_resource, section: section, product: product %}
   {% if request.page_type == 'product' and product_resource.id == product.id and product_resource.options.size == 1 %}
     {% assign style_code = product_resource.title | split: ' ' | first %}

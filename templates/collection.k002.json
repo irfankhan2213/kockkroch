@@ -1,8 +1,10 @@
 {
   "sections": {
     "main": {
-      "type": "launch-review-piece",
-      "settings": {}
+      "type": "launch-selected",
+      "settings": {
+        "product": "k002-relaxed-hoodie"
+      }
     }
   },
   "order": [

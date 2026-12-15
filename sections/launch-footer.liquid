@@ -7,7 +7,7 @@
     <nav class="launch-footer__links" aria-label="Shop pieces">
       <strong>Shop</strong>
       {% assign catalogue = settings.launch_nav_collection | default: collections['launch-drop'] %}
-      {% if catalogue.products_count > 0 and settings.launch_studio_review == false %}
+      {% if catalogue.products_count > 0 %}
         <a href="{{ catalogue.url }}">All pieces</a>
       {% else %}
         <a href="{{ routes.root_url }}#LaunchCollection">All pieces</a>
