@@ -1,87 +1,109 @@
 {%- liquid
   assign drop = collection
-  if request.page_type != 'collection'
+  if request.page_type == 'collection' and collection.handle == 'all' and collections['launch-drop'].products_count > 0
+    assign drop = collections['launch-drop']
+  elsif request.page_type != 'collection'
     assign drop = section.settings.collection | default: collections['launch-drop']
+  endif
+  assign drop_count = drop.products_count | plus: 0
+  if settings.launch_studio_review
+    assign drop_count = 0
+    assign drop = nil
+  endif
+  assign related = false
+  if request.page_type == 'product'
+    assign related = true
+  endif
+  assign show_collection = true
+  if related
+    if drop == blank or drop_count < 2
+      assign show_collection = false
+    endif
+  endif
+  assign can_switch = false
+  if drop.handle == 'launch-drop' and drop_count > 0
+    assign can_switch = true
+    for piece in drop.products limit: 24
+      if piece.images.size < 2 or piece.metafields.launch.fit.value == blank
+        assign can_switch = false
+        break
+      endif
+    endfor
+  elsif settings.launch_studio_review and section.blocks.size > 0 and drop_count == 0
+    assign can_switch = true
+    for entry in section.blocks
+      if entry.settings.back == blank
+        assign can_switch = false
+        break
+      endif
+    endfor
   endif
 -%}
 
-<section id="LaunchCollection" class="launch-collection launch-shell" aria-labelledby="LaunchCollectionTitle-{{ section.id }}">
-  <header class="launch-section-header">
-    {% if request.page_type == 'collection' %}
-      <h1 id="LaunchCollectionTitle-{{ section.id }}">{{ drop.title | escape }}</h1>
-    {% else %}
-      <h2 id="LaunchCollectionTitle-{{ section.id }}">{{ drop.title | default: section.settings.heading | escape }}</h2>
-    {% endif %}
-    {% if request.page_type == 'collection' and drop.description != blank %}
-      <div class="launch-collection__description rte">{{ drop.description }}</div>
-    {% elsif section.settings.description != blank %}
-      <p>{{ section.settings.description | escape }}</p>
-    {% endif %}
-  </header>
+{% if show_collection %}
+  <section id="LaunchCollection" class="launch-collection launch-shell{% if related %} launch-collection--related{% endif %}" aria-labelledby="LaunchCollectionTitle-{{ section.id }}">
+    <header class="launch-section-header">
+      <div>
+        {% if request.page_type == 'collection' %}
+          <h1 id="LaunchCollectionTitle-{{ section.id }}">{{ drop.title | default: section.settings.heading | escape }}</h1>
+          {% if drop.description != blank %}
+            <div class="launch-collection__description rte">{{ drop.description }}</div>
+          {% endif %}
+        {% elsif related %}
+          <h2 id="LaunchCollectionTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+        {% else %}
+          <h2 id="LaunchCollectionTitle-{{ section.id }}">{{ drop.title | default: section.settings.heading | escape }}</h2>
+          {% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}
+        {% endif %}
+      </div>
+      {% if can_switch %}
+        <fieldset class="launch-views">
+          <legend class="visually-hidden">Product view</legend>
+          <label><input type="radio" name="view-{{ section.id }}" value="front" checked><span>Front</span></label>
+          <label><input type="radio" name="view-{{ section.id }}" value="back"><span>Back</span></label>
+        </fieldset>
+      {% endif %}
+    </header>
 
-  {% if drop != blank and drop.products_count > 0 %}
-    {% paginate drop.products by 24 %}
+    {% if drop_count > 0 %}
+      {% paginate drop.products by 24 %}
+        <ul class="launch-grid" role="list">
+          {% for item in drop.products %}
+            {% if related and product.id == item.id %}{% continue %}{% endif %}
+            {% liquid
+              assign eager = false
+              if request.page_type == 'collection' and forloop.index <= 4
+                assign eager = true
+              endif
+            %}
+            {% render 'launch-card', item: item, eager: eager, pair: related %}
+          {% endfor %}
+        </ul>
+        {% if paginate.pages > 1 and related == false %}
+          <nav class="launch-pagination" aria-label="Collection pages">{{ paginate | default_pagination }}</nav>
+        {% endif %}
+      {% endpaginate %}
+    {% elsif section.blocks.size > 0 and settings.launch_studio_review %}
       <ul class="launch-grid" role="list">
-        {% for item in drop.products %}
-          <li class="launch-card">
-            <a href="{{ item.url }}" class="launch-card__link">
-              <div class="launch-card__media">
-                {% if item.featured_image %}
-                  {{ item.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '320, 540, 720, 900', sizes: '(min-width: 750px) 32vw, 90vw' }}
-                {% else %}
-                  {{ 'product-1' | placeholder_svg_tag: 'launch-card__placeholder' }}
-                {% endif %}
-              </div>
-              <div class="launch-card__description">
-                <div>
-                  {% if item.metafields.launch.fit.value != blank %}
-                    <p class="launch-kicker">{{ item.metafields.launch.fit.value | escape }}</p>
-                  {% endif %}
-                  <h3>{{ item.title | escape }}</h3>
-                </div>
-                {% if item.price > 0 %}
-                  <span>{{ item.price | money }}</span>
-                {% else %}
-                  <span aria-hidden="true">↗</span>
-                {% endif %}
-              </div>
-            </a>
-          </li>
+        {% for block in section.blocks %}
+          {% liquid
+            assign eager = false
+            if request.page_type == 'collection' or forloop.first
+              assign eager = true
+            endif
+          %}
+          {% render 'launch-card', draft: block, eager: eager %}
         {% endfor %}
       </ul>
-      {% if paginate.pages > 1 %}
-        <div class="launch-pagination">{{ paginate | default_pagination }}</div>
-      {% endif %}
-    {% endpaginate %}
-  {% elsif section.blocks.size > 0 %}
-    <ul class="launch-grid" role="list">
-      {% for block in section.blocks %}
-        {% if block.settings.link != blank %}
-          <li class="launch-card" {{ block.shopify_attributes }}>
-            <a href="{{ block.settings.link }}" class="launch-card__link">
-              <div class="launch-card__media">
-                {% if block.settings.image %}
-                  {{ block.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '320, 540, 720, 900', sizes: '(min-width: 750px) 32vw, 50vw' }}
-                {% endif %}
-              </div>
-              <div class="launch-card__description">
-                <div>
-                  {% if block.settings.fit != blank %}
-                    <p class="launch-kicker">{{ block.settings.fit | escape }}</p>
-                  {% endif %}
-                  <h3>{{ block.settings.title | escape }}</h3>
-                </div>
-                <span aria-hidden="true">↗</span>
-              </div>
-            </a>
-          </li>
-        {% endif %}
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="launch-collection__empty">The drop is coming soon.</p>
-  {% endif %}
-</section>
+    {% else %}
+      <p class="launch-collection__empty">The drop is coming soon.</p>
+      {% if pages.contact.url %}<a class="launch-button" href="{{ pages.contact.url }}">Ask about the drop <span aria-hidden="true">↗</span></a>{% endif %}
+    {% endif %}
+    {% if request.page_type == 'index' and drop_count > 0 %}
+      <a class="launch-text-link" href="{{ drop.url }}">View collection <span aria-hidden="true">↗</span></a>
+    {% endif %}
+  </section>
+{% endif %}
 
 {% schema %}
 {
@@ -89,9 +111,9 @@
   "settings": [
     { "type": "collection", "id": "collection", "label": "Collection" },
     { "type": "text", "id": "heading", "label": "Fallback title", "default": "Launch Drop" },
-    { "type": "text", "id": "description", "label": "Short introduction", "default": "One crewneck. Two hoodies." }
+    { "type": "text", "id": "description", "label": "Short introduction", "default": "Four cuts. Black 340 GSM fleece." }
   ],
-  "max_blocks": 3,
+  "max_blocks": 4,
   "blocks": [
     {
       "type": "review_product",
@@ -100,7 +122,7 @@
         { "type": "text", "id": "title", "label": "Draft product name" },
         { "type": "text", "id": "fit", "label": "Fit" },
         { "type": "image_picker", "id": "image", "label": "Front view" },
-        { "type": "url", "id": "link", "label": "Shopify draft product preview link" }
+        { "type": "image_picker", "id": "back", "label": "Back view" }
       ]
     }
   ],

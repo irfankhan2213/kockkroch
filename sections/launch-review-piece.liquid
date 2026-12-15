@@ -1,0 +1,114 @@
+{%- liquid
+  assign code = template.suffix | upcase
+  assign style = section.settings.name
+  assign title = code | append: ' ' | append: style
+  assign labels = 'front,back,detail,film' | split: ','
+  assign item = section.settings
+  assign visible = settings.launch_studio_review
+  unless visible
+    capture destination
+      render 'launch-piece-url', code: code
+    endcapture
+    assign destination = destination | strip
+  endunless
+-%}
+
+{% if visible and item.front != blank %}
+  <section class="launch-review launch-shell" aria-labelledby="Piece-{{ section.id }}">
+    <a class="launch-product-back" href="{{ routes.root_url }}#LaunchCollection"><span aria-hidden="true">←</span> Launch Drop</a>
+    <div class="launch-review__grid">
+      <launch-gallery>
+        <fieldset class="launch-gallery">
+          <legend class="visually-hidden">{{ title | escape }} gallery</legend>
+          {% for view in labels %}
+            {% liquid
+              assign media = item[view]
+              if media == blank
+                continue
+              endif
+              assign thumbnail = media
+              if view == 'film'
+                assign thumbnail = media.preview_image
+              endif
+            %}
+            <input class="visually-hidden" type="radio" name="view-{{ section.id }}" id="{{ section.id }}-{{ view }}" value="{{ view }}"{% if forloop.first %} checked{% endif %}>
+            <label for="{{ section.id }}-{{ view }}">
+              <span class="launch-gallery__thumb">
+                {{ thumbnail | image_url: width: 180 | image_tag: widths: '80, 120, 180', sizes: '74px', alt: '' }}
+                {% if view == 'film' %}<span aria-hidden="true">{{ 'icon-play.svg' | inline_asset_content }}</span>{% endif %}
+              </span>
+              {{ view | capitalize }}
+            </label>
+            <div class="launch-gallery__slide" data-view="{{ view }}">
+              {% if view == 'film' %}
+                {% render 'studio-film', film: media, film_title: title %}
+              {% else %}
+                {% liquid
+                  assign description = title | append: ', ' | append: view | append: ' view'
+                  assign priority = 'auto'
+                  assign loading = 'lazy'
+                  if forloop.first
+                    assign priority = 'high'
+                    assign loading = 'eager'
+                  endif
+                %}
+                <a href="{{ media | image_url: width: 2048 }}" aria-label="Enlarge {{ description | escape }}">
+                  {{ media | image_url: width: 1600 | image_tag: widths: '420, 540, 720, 860, 1080, 1280, 1600', sizes: '(min-width: 1250px) 600px, (min-width: 750px) 46vw, 92vw', alt: description, loading: loading, fetchpriority: priority }}
+                </a>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </fieldset>
+        <dialog class="launch-zoom" aria-label="Enlarged garment image">
+          <form method="dialog"><button type="submit" autofocus>Close <span aria-hidden="true">×</span></button></form>
+        </dialog>
+      </launch-gallery>
+      <div class="launch-review__details">
+        <p class="launch-kicker">{{ code | escape }} &nbsp; / &nbsp; {{ item.fit | escape }}</p>
+        <h1 id="Piece-{{ section.id }}">{{ style | escape }}</h1>
+        <p class="launch-availability">Coming soon</p>
+        <p class="launch-review__description">{{ item.description | escape }}</p>
+        {% render 'launch-size-enquiry', style: code %}
+        {% render 'launch-fit', code: code %}
+      </div>
+    </div>
+    <nav class="launch-pair" aria-label="More from Drop 01">
+      <h2>More from the drop</h2>
+      {% render 'launch-menu', placement: 'related' %}
+    </nav>
+  </section>
+  <script type="module" src="{{ 'launch-gallery.js' | asset_url }}"></script>
+{% else %}
+  <section class="launch-shell launch-collection">
+    {% if destination != blank %}
+      <h1>{{ code | escape }}</h1>
+      <a class="launch-button" href="{{ destination | escape }}" id="LaunchProduct-{{ section.id }}">View {{ code | escape }}</a>
+      {% unless request.design_mode %}
+        <script>
+          (() => {
+            const href = document.getElementById('LaunchProduct-{{ section.id }}')?.getAttribute('href');
+            if (href?.startsWith('/') && !href.startsWith('//') && href !== location.pathname) location.replace(href);
+          })();
+        </script>
+      {% endunless %}
+    {% else %}
+      <h1>{{ collection.title | escape }}</h1>
+      <a class="launch-button" href="{{ routes.root_url }}#LaunchCollection">Shop the Drop</a>
+    {% endif %}
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Private studio preview",
+  "settings": [
+    { "type": "text", "id": "name", "label": "Piece name" },
+    { "type": "text", "id": "fit", "label": "Fit" },
+    { "type": "textarea", "id": "description", "label": "Description" },
+    { "type": "image_picker", "id": "front", "label": "Front" },
+    { "type": "image_picker", "id": "back", "label": "Back" },
+    { "type": "image_picker", "id": "detail", "label": "Detail" },
+    { "type": "video", "id": "film", "label": "Studio film" }
+  ]
+}
+{% endschema %}

@@ -36,6 +36,10 @@
   endif
 %}
 
+{% capture review_mode %}{% render 'launch-preview-only', item: product %}{% endcapture %}
+{% if review_mode != blank %}
+  <div {{ block.shopify_attributes }}>{% render 'launch-size-enquiry', item: product %}</div>
+{% else %}
 <span
   class="buy-buttons-block buy-buttons-block--{{ block.id }}"
   {% if block_settings.text_color != blank %}
@@ -382,6 +386,7 @@
 {% endif %}
 
 {% render 'buy-buttons-styles' %}
+{% endif %}
 
 {% schema %}
 {

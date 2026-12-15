@@ -20,9 +20,9 @@
     <div class="mg-hero__stage" id="mgStage-{{ section.id }}">
       <div class="mg-hero__imgwrap">
         {% if section.settings.image_1 != blank %}
-          <img id="mgHeroImg-{{ section.id }}" src="{{ section.settings.image_1 | image_url: width: 1200 }}" alt="KOCKKROCH campaign" class="mg-hero__img" loading="eager">
+          <img width="{{ section.settings.image_1.width }}" height="{{ section.settings.image_1.height }}" id="mgHeroImg-{{ section.id }}" src="{{ section.settings.image_1 | image_url: width: 1200 }}" alt="KOCKKROCH campaign" class="mg-hero__img" loading="eager">
         {% else %}
-          <img id="mgHeroImg-{{ section.id }}" src="{{ 'kockkroch-hero-banner.webp' | asset_url }}" alt="KOCKKROCH campaign" class="mg-hero__img" loading="eager">
+          <img width="1376" height="768" id="mgHeroImg-{{ section.id }}" src="{{ 'kockkroch-hero-banner.webp' | asset_url }}" alt="KOCKKROCH campaign" class="mg-hero__img" loading="eager">
         {% endif %}
         <div class="mg-hero__title mg-hero__title--top"><span>{{ section.settings.line1 | default: 'ADDICTED' }}</span></div>
         <div class="mg-hero__title mg-hero__title--bottom"><span>{{ section.settings.line2 | default: 'TO FASHION.' }} <span class="yr">{{ section.settings.year | default: '2026' }}</span></span></div>

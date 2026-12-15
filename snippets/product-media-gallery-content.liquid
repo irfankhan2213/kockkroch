@@ -27,7 +27,9 @@
 {%- liquid
   assign selected_product = closest.product
   assign show_studio_media = false
-  if request.page_type == 'product' and selected_product.metafields.launch.fit.value != blank
+  assign code = selected_product.title | split: ' ' | first
+  assign studio_styles = 'K001,K002,K003,K005' | split: ','
+  if request.page_type == 'product' and studio_styles contains code
     assign show_studio_media = true
   endif
   assign selected_variant_media = selected_product.selected_or_first_available_variant.featured_media
@@ -121,6 +123,10 @@
     endfor
   else
     assign sorted_media = selected_product.media
+  endif
+  # Retain the original drawings in Shopify admin, away from the K005 studio carousel.
+  if code == 'K005' and sorted_media.size >= 8
+    assign sorted_media = sorted_media | reject: 'alt', 'K005 zip hoodie front design rendering' | reject: 'alt', 'K005 zip hoodie back design rendering' | reject: 'alt', 'K005 chest shield and red sleeve artwork detail' | reject: 'alt', 'K005 upper-back script artwork detail'
   endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
 

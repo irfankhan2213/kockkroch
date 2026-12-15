@@ -93,13 +93,18 @@
 
     {% capture children %}
       {% for link in block_settings.menu.links %}
+        {% if block_settings.menu.handle == 'launch-studio-nav' and forloop.index > 3 %}{% break %}{% endif %}
+        {%- assign launch_links = '' -%}
+        {%- if forloop.first and link.links == blank and block_settings.menu.handle contains 'launch-' -%}
+          {%- capture launch_links -%}{% render 'launch-menu', placement: 'desktop' %}{%- endcapture -%}
+        {%- endif -%}
         <li
-          class="menu-list__list-item"
+          class="menu-list__list-item{% if launch_links != blank %} launch-menu-trigger{% endif %}"
           on:blur="/deactivate"
           on:pointerenter="/activate"
           on:pointerleave="/deactivate"
         >
-          {%- if link.links != blank -%}
+          {%- if link.links != blank or launch_links != blank -%}
             <span class="menu-list__trigger">
           {%- endif -%}
           <a
@@ -113,7 +118,7 @@
           >
             <span class="menu-list__link-title">{{- link.title -}}</span>
           </a>
-          {%- if link.links != blank -%}
+          {%- if link.links != blank or launch_links != blank -%}
             <button
               type="button"
               class="menu-list__disclosure button-unstyled"
@@ -143,6 +148,9 @@
                 class="menu-list__submenu-inner"
                 style="{% render 'submenu-font-styles', settings: block_settings %}"
               >
+                {%- if launch_links != blank -%}
+                  {{ launch_links }}
+                {%- else -%}
                 {% assign list_id = 'MegaMenuList-' | append: forloop.index %}
                 <div class="mega-menu section section--full-width-margin section--{{ section.settings.section_width }}">
                   <div
@@ -162,6 +170,7 @@
                     %}
                   </div>
                 </div>
+                {%- endif -%}
               </div>
             </div>
           {%- endif -%}
@@ -189,7 +198,7 @@
 
     <header-menu
       ref="headerMenu"
-      class="header-menu"
+      class="header-menu{% if block_settings.menu.handle contains 'launch-' %} launch-header-menu{% endif %}{% if block_settings.menu.handle == 'launch-studio-nav' %} launch-menu-split{% endif %}"
       {{ block.shopify_attributes }}
       data-hydration-key="header-menu"
     >

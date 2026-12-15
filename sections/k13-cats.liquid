@@ -100,15 +100,9 @@
         {% endif %}
 
         {%- comment -%} Determine Image {%- endcomment -%}
-        {% assign img_url = '' %}
-        {% if block.settings.image != blank %}
-          {% assign img_url = block.settings.image | image_url: width: 600 %}
-        {% elsif prod != blank and prod.featured_image != blank %}
-          {% assign img_url = prod.featured_image | image_url: width: 600 %}
-        {% elsif coll != blank and coll.image != blank %}
-          {% assign img_url = coll.image | image_url: width: 600 %}
-        {% elsif coll != blank and coll.products.first.featured_image != blank %}
-          {% assign img_url = coll.products.first.featured_image | image_url: width: 600 %}
+        {% assign category_image = block.settings.image | default: prod.featured_image | default: coll.image | default: coll.products.first.featured_image %}
+        {% if category_image != blank %}
+          {% assign img_url = category_image | image_url: width: 600 %}
         {% elsif block.settings.fallback != blank %}
           {% assign img_url = block.settings.fallback | asset_url %}
         {% else %}
@@ -118,7 +112,7 @@
         <a href="{{ card_url }}" class="k13-cat" {{ block.shopify_attributes }}>
           <div class="k13-cat__media">
             {% if img_url != blank %}
-              <img src="{{ img_url }}" alt="{{ card_title | escape }}" loading="lazy" class="k13-cat__img">
+              <img width="{{ category_image.width | default: 1200 }}" height="{{ category_image.height | default: 1200 }}" src="{{ img_url }}" alt="{{ card_title | escape }}" loading="lazy" class="k13-cat__img">
             {% else %}
               {{ 'product-apparel-1' | placeholder_svg_tag: 'k13-cat__img' }}
             {% endif %}
@@ -136,7 +130,7 @@
         <a href="{{ prod.url }}" class="k13-cat">
           <div class="k13-cat__media">
             {% if prod.featured_image != blank %}
-              <img src="{{ prod.featured_image | image_url: width: 600 }}" alt="{{ prod.title | escape }}" loading="lazy" class="k13-cat__img">
+              <img width="{{ prod.featured_image.width }}" height="{{ prod.featured_image.height }}" src="{{ prod.featured_image | image_url: width: 600 }}" alt="{{ prod.title | escape }}" loading="lazy" class="k13-cat__img">
             {% else %}
               {{ 'product-apparel-1' | placeholder_svg_tag: 'k13-cat__img' }}
             {% endif %}

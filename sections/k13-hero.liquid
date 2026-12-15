@@ -51,9 +51,9 @@
       <source media="(max-width: 768px)" srcset="{{ 'kockkroch-hero-editorial.png' | asset_url }}">
     {% endif %}
     {% if section.settings.image_desktop != blank %}
-      <img src="{{ section.settings.image_desktop | image_url: width: 2200 }}" alt="{{ section.settings.image_desktop.alt | default: shop.name | escape }}" class="k13-hero__img" loading="eager" fetchpriority="high">
+      <img width="{{ section.settings.image_desktop.width }}" height="{{ section.settings.image_desktop.height }}" src="{{ section.settings.image_desktop | image_url: width: 2200 }}" alt="{{ section.settings.image_desktop.alt | default: shop.name | escape }}" class="k13-hero__img" loading="eager" fetchpriority="high">
     {% else %}
-      <img src="{{ 'kockkroch-hero-editorial.png' | asset_url }}" alt="{{ shop.name }}" class="k13-hero__img" loading="eager" fetchpriority="high">
+      <img width="848" height="1264" src="{{ 'kockkroch-hero-editorial.png' | asset_url }}" alt="{{ shop.name }}" class="k13-hero__img" loading="eager" fetchpriority="high">
     {% endif %}
   </picture>
 

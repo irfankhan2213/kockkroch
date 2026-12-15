@@ -1,0 +1,110 @@
+{%- doc -%}
+  Opens a guide for a single Size option. All availability and variant links
+  come from Shopify. Only confirmed, complete charts have a measurement table.
+  @param {product} item - Product on this page
+  @param {string} code - Launch style code
+  @param {string} uid - Unique section id
+{%- enddoc -%}
+{%- liquid
+  assign fit = item.metafields.launch.fit.value
+  assign values = item.metafields.launch.size_chart_cm.value
+  assign reference = false
+  if values == blank and item.metafields.launch.fit_sample_cm.value != blank and request.design_mode
+    assign values = item.metafields.launch.fit_sample_cm.value
+    assign reference = true
+  endif
+  assign complete = true
+  for variant in item.variants
+    assign row = values[variant.option1]
+    if row.width == blank or row.length == blank or row.sleeve == blank
+      assign complete = false
+      break
+    endif
+  endfor
+  assign key = uid | append: '-' | append: item.id
+-%}
+<kk-sizing class="kk-sizing" data-product="{{ item.id }}">
+  <a class="kk-sizing__open" href="{{ routes.root_url }}#FitGuide" aria-haspopup="dialog">
+    <svg width="21" height="17" viewBox="0 0 26 20" fill="none" aria-hidden="true">
+      <path d="M2 5.5h22v9H2zM6 6v4m3.5-4v2.5M13 6v4m3.5-4v2.5M20 6v4" stroke="currentColor" stroke-width="1.45"/>
+    </svg>
+    Size &amp; fit guide
+  </a>
+  <dialog aria-labelledby="Sizing-{{ key }}" class="kk-sizing__dialog">
+    <header>
+      <div>
+        <p class="launch-kicker">{{ code }} &nbsp; / &nbsp; {{ fit | default: 'Black fleece' | escape }}</p>
+        <h2 id="Sizing-{{ key }}">Size guide</h2>
+      </div>
+      <form method="dialog"><button type="submit" aria-label="Close size guide" autofocus>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button></form>
+    </header>
+    <div class="kk-sizing__inner">
+      <p class="kk-sizing__note">
+        {%- case code -%}
+          {%- when 'K001' -%}The crewneck sits loose at the shoulders and draws in at the ribbed hem. Compare it with a relaxed sweatshirt.
+          {%- when 'K002' -%}This pullover has dropped shoulders and a roomy body. Compare it with a hoodie you wear over a tee.
+          {%- when 'K003' -%}The regular pullover sits closer to the body than K002. Compare it with a straight-cut hoodie.
+          {%- when 'K005' -%}The regular zip hoodie falls straight through the body. Zip up the hoodie you’re measuring first.
+        {%- endcase -%}
+      </p>
+      <div class="kk-sizing__line">
+        <h3>{% if complete %}Garment measurements{% else %}Choose your size{% endif %}</h3>
+        {% if complete %}
+          <div class="kk-sizing__units" role="group" aria-label="Measurement units">
+            <button type="button" aria-pressed="true" data-unit="cm">cm</button>
+            <button type="button" aria-pressed="false" data-unit="in">in</button>
+          </div>
+        {% endif %}
+      </div>
+      {% if reference and complete %}<p class="kk-sizing__reference">Proposed sample dimensions. Check against the finished garment before release.</p>{% endif %}
+      <table class="kk-sizing__table{% unless complete %} kk-sizing__table--simple{% endunless %}">
+        <caption class="visually-hidden">{{ item.title | escape }} size availability{% if complete %} and dimensions in <span data-unit-label>cm</span>{% endif %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Size</th>
+            {% if complete %}
+              <th scope="col">Width</th><th scope="col">Length</th><th scope="col">Sleeve</th>
+            {% endif %}
+            <th scope="col">Availability</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for variant in item.variants %}
+            {% assign row = values[variant.option1] %}
+            <tr data-size="{{ variant.option1 | escape }}"{% unless variant.available %} class="kk-sizing__out"{% endunless %}>
+              <th scope="row">{{ variant.option1 | escape }}</th>
+              {% if complete %}
+                <td data-cm="{{ row.width | escape }}">{{ row.width | escape }}</td>
+                <td data-cm="{{ row.length | escape }}">{{ row.length | escape }}</td>
+                <td data-cm="{{ row.sleeve | escape }}">{{ row.sleeve | escape }}</td>
+              {% endif %}
+              <td>
+                {% if variant.available %}
+                  <a data-pick="{{ variant.id }}" href="{{ variant.url }}" aria-label="Choose size {{ variant.option1 | escape }}">In stock <span aria-hidden="true">↗</span></a>
+                {% else %}
+                  Sold out
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <h3>How to measure</h3>
+      <p>Lay a favourite piece flat without stretching it.</p>
+      <div class="kk-sizing__measure">
+        {% render 'launch-fit-drawing', code: code %}
+        <ol>
+          <li><b>A</b> <span><strong>Width</strong>Measure straight across, just below the armholes.</span></li>
+          <li><b>B</b> <span><strong>Length</strong>Measure from the high point of the shoulder to the hem.</span></li>
+          <li><b>C</b> <span><strong>Sleeve</strong>Follow the outside from the shoulder seam to the cuff.</span></li>
+        </ol>
+      </div>
+      {% if pages.contact != blank %}
+        <a class="kk-sizing__help" data-fit-enquiry href="{{ pages.contact.url }}?piece={{ code }}&amp;topic=fit#Message">Ask about measurements <span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </div>
+  </dialog>
+</kk-sizing>
+<script type="module" src="{{ 'launch-sizing.js' | asset_url }}"></script>

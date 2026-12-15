@@ -12,13 +12,12 @@
     when 'header'
       assign maximum_width = 720
     when 'footer'
-      assign maximum_width = 1080
+      assign maximum_width = 3200
   endcase
   assign source_width = wordmark.width | at_most: maximum_width
 %}
 <span
   class="launch-wordmark launch-wordmark--{{ placement }}"
-  role="img"
-  aria-label="{{ label | escape }}"
+  {% if placement == 'hero' %}aria-hidden="true"{% else %}role="img" aria-label="{{ label | escape }}"{% endif %}
   style="--launch-wordmark-ratio: {{ wordmark.aspect_ratio }}; --launch-wordmark-mask: url('{{ wordmark | image_url: width: source_width }}');"
 ></span>

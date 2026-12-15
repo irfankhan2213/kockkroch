@@ -2,20 +2,37 @@
   "sections": {
     "campaign": {
       "type": "launch-hero",
-      "settings": {}
+      "settings": {
+        "label": "Drop 01",
+        "statement": "Four cuts. Black 340 GSM fleece.",
+        "collection": "launch-drop",
+        "model_image": "shopify://shop_images/kk-stance-black-01.jpg",
+        "entrance": "shopify://files/videos/kk-walk-black-01.mp4",
+        "pose": "shopify://files/videos/kk-pose-black-01.mp4",
+        "film": "shopify://files/videos/kk-texture-desktop.mp4",
+        "film_mobile": "shopify://files/videos/kk-texture-mobile.mp4",
+        "film_teaser": "shopify://files/videos/kk-texture-teaser.mp4",
+        "poster": "shopify://shop_images/kk-texture-desktop.jpg",
+        "poster_mobile": "shopify://shop_images/kk-texture-mobile.jpg"
+      }
     },
     "styles": {
       "type": "launch-product-rail",
-      "settings": {}
+      "settings": {
+        "collection": "launch-drop"
+      }
     },
     "story": {
       "type": "launch-story",
-      "settings": {}
+      "settings": {
+        "image": "shopify://shop_images/kock-kroch-monochrome-lookbook.webp"
+      }
     },
     "drop": {
       "type": "launch-collection",
       "settings": {
-        "description": ""
+        "description": "",
+        "collection": "launch-drop"
       }
     },
     "brand": {
@@ -28,13 +45,17 @@
         "reel_a": {
           "type": "reel",
           "settings": {
-            "permalink": "https://www.instagram.com/reel/DfMIdAOz9fF/"
+            "permalink": "https://www.instagram.com/reel/DfMIdAOz9fF/",
+            "cover": "shopify://shop_images/kock-kroch-reel-studio.jpg",
+            "label": "Play the KOCK KROCH studio Reel"
           }
         },
         "reel_b": {
           "type": "reel",
           "settings": {
-            "permalink": "https://www.instagram.com/reel/DfAGALkB7Nd/"
+            "permalink": "https://www.instagram.com/reel/DfAGALkB7Nd/",
+            "cover": "shopify://shop_images/kock-kroch-reel-emblem.jpg",
+            "label": "Play the KOCK KROCH emblem Reel"
           }
         }
       },
@@ -42,16 +63,69 @@
         "reel_a",
         "reel_b"
       ],
+      "settings": {}
+    },
+    "lookbook": {
+      "type": "launch-lookbook",
       "settings": {
-        "profile": "https://www.instagram.com/kockkroch/reels/"
+        "title": "Lookbook"
+      },
+      "blocks": {
+        "k001": {
+          "type": "look",
+          "settings": {
+            "code": "K001",
+            "name": "Relaxed Crewneck",
+            "image": "shopify://shop_images/kk-look-k001-centre.jpg"
+          }
+        },
+        "k002": {
+          "type": "look",
+          "settings": {
+            "code": "K002",
+            "name": "Relaxed Hoodie",
+            "image": "shopify://shop_images/kk-look-k002-reverse.jpg"
+          }
+        },
+        "k003": {
+          "type": "look",
+          "settings": {
+            "code": "K003",
+            "name": "Regular Hoodie",
+            "image": "shopify://shop_images/kk-look-k003-type.jpg"
+          }
+        },
+        "k005": {
+          "type": "look",
+          "settings": {
+            "code": "K005",
+            "name": "Regular Zip Hoodie",
+            "image": "shopify://shop_images/kk-look-k005.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "k001",
+        "k002",
+        "k003",
+        "k005"
+      ]
+    },
+    "fit": {
+      "type": "launch-fit-guide",
+      "settings": {
+        "title": "Find your fit",
+        "detail": "shopify://shop_images/kk-fleece-340.jpg"
       }
     }
   },
   "order": [
     "campaign",
     "styles",
-    "story",
     "drop",
+    "lookbook",
+    "fit",
+    "story",
     "brand",
     "reels"
   ]

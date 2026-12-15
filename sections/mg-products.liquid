@@ -27,7 +27,7 @@
               <div class="mg-card__media">
                 {% if product.compare_at_price > product.price %}<span class="mg-card__badge">-{{ product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price }}%</span>{% endif %}
                 <button class="mg-card__heart" onclick="event.preventDefault();this.classList.toggle('is-liked')" aria-label="Wishlist">♡</button>
-                <img src="{{ product.featured_image | image_url: width: 700 }}" alt="{{ product.title | escape }}" loading="lazy">
+                <img width="{{ product.featured_image.width }}" height="{{ product.featured_image.height }}" src="{{ product.featured_image | image_url: width: 700 }}" alt="{{ product.title | escape }}" loading="lazy">
               </div>
               <div class="mg-card__info">
                 <div class="mg-card__brand">{{ product.vendor | default: 'KOCKKROCH' | upcase }}</div>
@@ -44,7 +44,15 @@
               <div class="mg-card__media">
                 <span class="mg-card__badge">SALE</span>
                 <button class="mg-card__heart" onclick="event.preventDefault();this.classList.toggle('is-liked')" aria-label="Wishlist">♡</button>
-                <img src="{{ f[5] | asset_url }}" alt="{{ f[1] }}" loading="lazy">
+                {% liquid
+                  assign fallback_width = 848
+                  assign fallback_height = 1264
+                  if f[5] contains '-product-'
+                    assign fallback_width = 896
+                    assign fallback_height = 1200
+                  endif
+                %}
+                <img width="{{ fallback_width }}" height="{{ fallback_height }}" src="{{ f[5] | asset_url }}" alt="{{ f[1] }}" loading="lazy">
               </div>
               <div class="mg-card__info">
                 <div class="mg-card__brand">KOCKKROCH</div>

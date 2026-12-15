@@ -2,8 +2,12 @@
 
 {% liquid
   assign order = 'logo,menu,localization,search,drawer_search,actions'
+  assign show_account = shop.customer_accounts_enabled
+  if settings.launch_studio_review
+    assign show_account = false
+  endif
 
-  if shop.customer_accounts_enabled
+  if show_account
     assign order = 'drawer_search,logo,menu,localization,search,actions'
   endif
 
@@ -100,20 +104,20 @@
     render 'header-actions', customer_account_menu: section.settings.customer_account_menu, display_style: section.settings.actions_display_style, section: section
   endcapture
 
-  if shop.customer_accounts_enabled
+  if show_account
     assign search_class = 'search-action--hidden-on-drawer'
   endif
 
   # Handle localization positioning
   if section.settings.localization_position == 'left'
     if section.settings.search_position == 'left'
-      if shop.customer_accounts_enabled
+      if show_account
         assign order = 'drawer_search,logo,search,localization,menu,actions'
       else
         assign order = 'logo,search,localization,menu,drawer_search,actions'
       endif
     else
-      if shop.customer_accounts_enabled
+      if show_account
         assign order = 'drawer_search,logo,localization,menu,search,actions'
       else
         assign order = 'logo,localization,menu,search,drawer_search,actions'
@@ -121,7 +125,7 @@
     endif
   else
     if section.settings.search_position == 'left'
-      if shop.customer_accounts_enabled
+      if show_account
         assign order = 'drawer_search,logo,search,menu,localization,actions'
       else
         assign order = 'logo,search,menu,localization,drawer_search,actions'
@@ -129,14 +133,17 @@
     endif
   endif
   capture search
+    if menu contains 'launch-menu-split'
+      render 'launch-nav-secondary'
+    endif
     render 'search', style: search_style, class: search_class, display_style: section.settings.actions_display_style
   endcapture
 
   # Skip drawer search under specific conditions:
   # Always render if search_row is bottom
-  # Don't render when shop.customer_accounts_enabled is false and search_position is left and search_style is not none
+  # Don't render when show_account is false and search_position is left and search_style is not none
   assign skip_drawer_search = false
-  if shop.customer_accounts_enabled == false and section.settings.search_position == 'left' and search_style != 'none'
+  if show_account == false and section.settings.search_position == 'left' and search_style != 'none'
     assign skip_drawer_search = true
   endif
 
@@ -366,10 +373,8 @@
   <div
     class="header__underlay header__underlay-open"
   ></div>
-  {%- if request.page_type == 'index' -%}
-    <h1 class="visually-hidden">{{ shop.name }}</h1>
-  {%- endif -%}
   {% for row in rows %}
+    {% if row == 'bottom' and bottom_row_blocks.size == 0 %}{% continue %}{% endif %}
     {% liquid
       assign background = 'background_color_' | append: row
       assign row_setting = 'background_color_' | append: row

@@ -1,0 +1,44 @@
+{% doc %}
+  One continuous take, cropped at the first stable pose.
+  @param {object[]} entrance - Ascending MP4 sources for the walk, 10:9
+  @param {object[]} pose - Ascending MP4 sources for the standing pose, 4:9
+  @param {string} uid - Unique section id
+{% enddoc %}
+{% liquid
+  assign walk_hd = entrance | last
+  assign pose_hd = pose | last
+  assign walk_sd = walk_hd
+  assign pose_sd = pose_hd
+  for clip in entrance
+    if clip.height <= 720
+      assign walk_sd = clip
+    endif
+  endfor
+  for clip in pose
+    if clip.height <= 720
+      assign pose_sd = clip
+    endif
+  endfor
+%}
+<launch-motion class="launch-motion" style="--cutout: url(#StudioKey-{{ uid }});">
+  <svg class="launch-motion__key" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="StudioKey-{{ uid }}" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -.35 -.9 -2.75 3.75 0"/>
+      </filter>
+    </defs>
+  </svg>
+  <div class="launch-motion__stage" aria-hidden="true">
+    <video class="launch-motion__walk" muted playsinline preload="none" tabindex="-1"
+      data-hd="{% render 'launch-video-url', url: walk_hd.url %}"
+      data-sd="{% render 'launch-video-url', url: walk_sd.url %}"></video>
+    <video class="launch-motion__pose" muted loop playsinline preload="none" tabindex="-1"
+      data-hd="{% render 'launch-video-url', url: pose_hd.url %}"
+      data-sd="{% render 'launch-video-url', url: pose_sd.url %}"></video>
+  </div>
+  <button type="button" class="launch-motion__toggle" hidden aria-label="Pause model movement">
+    <span aria-hidden="true">{{ 'icon-pause.svg' | inline_asset_content }}</span>
+    <span aria-hidden="true">{{ 'icon-play.svg' | inline_asset_content }}</span>
+  </button>
+</launch-motion>
+<script type="module" src="{{ 'launch-motion.js' | asset_url }}"></script>

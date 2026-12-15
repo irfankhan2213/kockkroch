@@ -21,11 +21,11 @@
         <a href="{% if collection != blank %}{{ collection.url }}{% else %}{{ block.settings.custom_link | default: '/collections/all' }}{% endif %}" class="kk-capsule-item" {{ block.shopify_attributes }}>
           <div class="kk-capsule-item__media">
             {% if block.settings.image != blank %}
-              <img src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.title | escape }}" class="kk-capsule-item__img" loading="lazy">
+              <img width="{{ block.settings.image.width }}" height="{{ block.settings.image.height }}" src="{{ block.settings.image | image_url: width: 900 }}" alt="{{ block.settings.title | escape }}" class="kk-capsule-item__img" loading="lazy">
             {% elsif collection.image != blank %}
-              <img src="{{ collection.image | image_url: width: 900 }}" alt="{{ collection.title | escape }}" class="kk-capsule-item__img" loading="lazy">
+              <img width="{{ collection.image.width }}" height="{{ collection.image.height }}" src="{{ collection.image | image_url: width: 900 }}" alt="{{ collection.title | escape }}" class="kk-capsule-item__img" loading="lazy">
             {% else %}
-              <img src="{{ 'kockkroch-capsule-tees.webp' | asset_url }}" alt="Capsule Silhouette" class="kk-capsule-item__img" loading="lazy">
+              <img width="896" height="1200" src="{{ 'kockkroch-capsule-tees.webp' | asset_url }}" alt="Capsule Silhouette" class="kk-capsule-item__img" loading="lazy">
             {% endif %}
           </div>
           <div class="kk-capsule-item__meta">
@@ -41,7 +41,7 @@
         <!-- Authentic KOCKKROCH Drop 013 Capsules -->
         <a href="/collections/all" class="kk-capsule-item">
           <div class="kk-capsule-item__media">
-            <img src="{{ 'kockkroch-acid-wash-240gsm-front.png' | asset_url }}" alt="240 GSM Acid Wash Oversized Tee" class="kk-capsule-item__img" loading="lazy">
+            <img width="1200" height="1200" src="{{ 'kockkroch-acid-wash-240gsm-front.png' | asset_url }}" alt="240 GSM Acid Wash Oversized Tee" class="kk-capsule-item__img" loading="lazy">
           </div>
           <div class="kk-capsule-item__meta">
             <h3 class="kk-capsule-item__title">240 GSM ACID WASH</h3>
@@ -50,7 +50,7 @@
         </a>
         <a href="/collections/all" class="kk-capsule-item">
           <div class="kk-capsule-item__media">
-            <img src="{{ 'kockkroch-kok-f-180gsm-front.png' | asset_url }}" alt="180 GSM Gangster Flying Oversized Tee" class="kk-capsule-item__img" loading="lazy">
+            <img width="1200" height="1200" src="{{ 'kockkroch-kok-f-180gsm-front.png' | asset_url }}" alt="180 GSM Gangster Flying Oversized Tee" class="kk-capsule-item__img" loading="lazy">
           </div>
           <div class="kk-capsule-item__meta">
             <h3 class="kk-capsule-item__title">180 GSM JET BLACK</h3>
@@ -59,7 +59,7 @@
         </a>
         <a href="/collections/all" class="kk-capsule-item">
           <div class="kk-capsule-item__media">
-            <img src="{{ 'kockkroch-side-p-210gsm-front.png' | asset_url }}" alt="210 GSM Numerical Code Oversized Tee" class="kk-capsule-item__img" loading="lazy">
+            <img width="1200" height="1200" src="{{ 'kockkroch-side-p-210gsm-front.png' | asset_url }}" alt="210 GSM Numerical Code Oversized Tee" class="kk-capsule-item__img" loading="lazy">
           </div>
           <div class="kk-capsule-item__meta">
             <h3 class="kk-capsule-item__title">210 GSM NUMERICAL</h3>

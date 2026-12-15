@@ -1,0 +1,42 @@
+{% doc %}
+  Fit notes and currently available store policies.
+  @param {string} code - Garment style
+  @param {string} [fit] - Product fit
+  @param {page} [size_guide] - Size guide, if supplied
+{% enddoc %}
+{% assign contact_url = pages.contact.url | default: routes.root_url %}
+<div class="launch-product-notes">
+  <details>
+    <summary>Fit and sizing</summary>
+    {%- case code -%}
+      {%- when 'K001' -%}
+        <p>A relaxed cut through the body with a ribbed crew neck, cuffs and hem.</p>
+      {%- when 'K002' -%}
+        <p>A roomy pullover with space for an extra layer. The ribbed hem draws the shape in at the waist.</p>
+      {%- when 'K003' -%}
+        <p>A regular cut with less volume through the body than the K002 relaxed hoodie.</p>
+      {%- when 'K005' -%}
+        <p>A regular fit with a full-length front zip. Wear it open over a tee or zipped to the neck.</p>
+      {%- else -%}
+        {% if fit != blank %}<p>{{ fit | escape }}.</p>{% endif %}
+    {%- endcase -%}
+    <p><a href="{{ routes.root_url }}#FitGuide">Compare the fits</a></p>
+    {% if size_guide.url != blank %}
+      <p><a href="{{ size_guide.url }}">Size guide</a></p>
+    {% else %}
+      <p><a data-fit-enquiry href="{{ contact_url }}?piece={{ code | url_encode }}&amp;topic=fit#Message">Contact us for garment measurements</a></p>
+    {% endif %}
+  </details>
+  <details>
+    <summary>Shipping and returns</summary>
+    {% if shop.shipping_policy.body != blank %}
+      <p><a href="{{ shop.shipping_policy.url }}">Shipping policy</a></p>
+    {% endif %}
+    {% if shop.refund_policy.body != blank %}
+      <p><a href="{{ shop.refund_policy.url }}">Returns policy</a></p>
+    {% endif %}
+    {% if shop.shipping_policy.body == blank or shop.refund_policy.body == blank %}
+      <p><a href="{{ contact_url }}?piece={{ code | url_encode }}&amp;topic=shipping#Message">Contact us about shipping or returns</a></p>
+    {% endif %}
+  </details>
+</div>

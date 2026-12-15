@@ -2,7 +2,7 @@
   "type": "footer",
   "name": "Footer",
   "sections": {
-    "footer": { "type": "launch-footer", "settings": { "menu": "launch-footer" } }
+    "footer": { "type": "launch-footer", "settings": { "menu": "launch-studio-nav" } }
   },
   "order": ["footer"]
 }

@@ -6,14 +6,14 @@
 <section id="kockkroch-hero-{{ section.id }}" class="kk-hero" data-section-id="{{ section.id }}">
   <div class="kk-hero__media">
     {% if section.settings.image != blank %}
-      <img
+      <img width="{{ section.settings.image.width }}" height="{{ section.settings.image.height }}"
         src="{{ section.settings.image | image_url: width: 2200 }}"
         alt="{{ section.settings.title | escape }}"
         class="kk-hero__img"
         loading="eager"
       >
     {% else %}
-      <img
+      <img width="848" height="1264"
         src="{{ 'kockkroch-hero-editorial.png' | asset_url }}"
         alt="KOCKKROCH Editorial Campaign"
         class="kk-hero__img"

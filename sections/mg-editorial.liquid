@@ -9,9 +9,9 @@
     </div>
     <div class="mg-edit__media">
       {% if section.settings.image != blank %}
-        <img src="{{ section.settings.image | image_url: width: 1400 }}" alt="Editorial" loading="lazy">
+        <img width="{{ section.settings.image.width }}" height="{{ section.settings.image.height }}" src="{{ section.settings.image | image_url: width: 1400 }}" alt="Editorial" loading="lazy">
       {% else %}
-        <img src="{{ 'kockkroch-editorial-overshirt.webp' | asset_url }}" alt="Editorial" loading="lazy">
+        <img width="848" height="1264" src="{{ 'kockkroch-editorial-overshirt.webp' | asset_url }}" alt="Editorial" loading="lazy">
       {% endif %}
     </div>
   </div>

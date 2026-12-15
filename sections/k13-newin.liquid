@@ -20,12 +20,12 @@
               {% if product.compare_at_price > product.price %}<span class="k13-tag">SAVE {{ product.compare_at_price | minus: product.price | money_without_trailing_zeros }}</span>{% endif %}
               <button type="button" class="k13-heart" onclick="event.preventDefault();this.classList.toggle('is-on')" aria-label="Add to wishlist">♡</button>
               {% if product.featured_image != blank %}
-                <img src="{{ product.featured_image | image_url: width: 700 }}" alt="{{ product.title | escape }}" loading="lazy" class="k13-card__front">
+                <img width="{{ product.featured_image.width }}" height="{{ product.featured_image.height }}" src="{{ product.featured_image | image_url: width: 700 }}" alt="{{ product.title | escape }}" loading="lazy" class="k13-card__front">
               {% else %}
                 {{ 'product-apparel-1' | placeholder_svg_tag: 'k13-card__front' }}
               {% endif %}
               {% if product.images.size > 1 %}
-                <img src="{{ product.images[1] | image_url: width: 700 }}" alt="{{ product.title | escape }}" loading="lazy" class="k13-card__back">
+                <img width="{{ product.images[1].width }}" height="{{ product.images[1].height }}" src="{{ product.images[1] | image_url: width: 700 }}" alt="{{ product.title | escape }}" loading="lazy" class="k13-card__back">
               {% endif %}
               {% if product.variants.size > 1 %}
                 <span class="k13-quick">

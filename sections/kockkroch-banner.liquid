@@ -5,9 +5,9 @@
 
 <section class="kk-campaign-banner" data-section-id="{{ section.id }}">
   {% if section.settings.image != blank %}
-    <img src="{{ section.settings.image | image_url: width: 2200 }}" alt="{{ section.settings.title | escape }}" class="kk-campaign-banner__img" loading="lazy">
+    <img width="{{ section.settings.image.width }}" height="{{ section.settings.image.height }}" src="{{ section.settings.image | image_url: width: 2200 }}" alt="{{ section.settings.title | escape }}" class="kk-campaign-banner__img" loading="lazy">
   {% else %}
-    <img src="{{ 'kockkroch-hero-editorial.png' | asset_url }}" alt="Editorial Study" class="kk-campaign-banner__img" loading="lazy">
+    <img width="848" height="1264" src="{{ 'kockkroch-hero-editorial.png' | asset_url }}" alt="Editorial Study" class="kk-campaign-banner__img" loading="lazy">
   {% endif %}
   <div class="kk-campaign-banner__overlay"></div>
 

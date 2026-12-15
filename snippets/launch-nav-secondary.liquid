@@ -1,0 +1,9 @@
+{%- comment -%}The mobile drawer keeps the full list in the same order.{%- endcomment -%}
+{% assign studio_nav = linklists['launch-studio-nav'] %}
+{% if studio_nav.links.size > 3 %}
+  <nav class="launch-nav-secondary" aria-label="About and support">
+    {% for link in studio_nav.links offset: 3 %}
+      <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+    {% endfor %}
+  </nav>
+{% endif %}

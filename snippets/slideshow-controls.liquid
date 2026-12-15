@@ -114,11 +114,11 @@
                   assign description = media.alt | downcase
                   if media.media_type == 'video' or media.media_type == 'external_video'
                     assign media_label = 'Film'
-                  elsif description contains 'close-up'
+                  elsif description contains 'close-up' or description contains 'studio detail'
                     assign media_label = 'Close-up'
-                  elsif description contains 'back view'
+                  elsif description contains 'back view' or description contains 'back studio'
                     assign media_label = 'Back'
-                  elsif description contains 'front view'
+                  elsif description contains 'front view' or description contains 'front studio'
                     assign media_label = 'Front'
                   endif
                 endif
@@ -136,8 +136,13 @@
               >
                 {% liquid
                   assign thumbnail_source_width = 144
+                  assign thumbnail_image = media.preview_image
                   if label_studio_media
                     assign thumbnail_source_width = 258
+                    if media.media_type == 'video'
+                      assign film_key = product.title | split: ' ' | first | downcase | prepend: 'studio_film_'
+                      assign thumbnail_image = section.settings[film_key].preview_image | default: thumbnail_image
+                    endif
                   endif
                   assign focal_point_style = ''
                   if media.presentation.focal_point != blank
@@ -145,7 +150,7 @@
                   endif
                 %}
                 {{
-                  media.preview_image
+                  thumbnail_image
                   | image_url: width: thumbnail_source_width
                   | image_tag: loading: 'lazy', alt: media.alt, style: focal_point_style
                   | escape

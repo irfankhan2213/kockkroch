@@ -8,16 +8,37 @@
     {%- if reel_parts[0] == 'https://www.instagram.com' or reel_parts[0] == 'https://instagram.com' -%}
       {%- if reel_id != blank -%}
         {%- assign reel_url = 'https://www.instagram.com/reel/' | append: reel_id | append: '/' -%}
+        {%- assign player = 'LaunchReel-' | append: section.id | append: '-' | append: block.id -%}
+        {%- assign label = block.settings.label | default: 'KOCK KROCH Instagram Reel' -%}
         <li class="launch-reels__card" {{ block.shopify_attributes }}>
-          <iframe
-            src="{{ reel_url | append: 'embed/' | escape }}"
-            title="KOCK KROCH Instagram Reel {{ forloop.index }}"
-            loading="lazy"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allow="fullscreen; encrypted-media; picture-in-picture"
-            allowfullscreen
-          ></iframe>
-          <a href="{{ reel_url | escape }}">Watch on Instagram <span aria-hidden="true">↗</span></a>
+          {%- if block.settings.cover != blank -%}
+            {%- capture card -%}
+              {{ block.settings.cover | image_url: width: 720 | image_tag: loading: 'lazy', widths: '220, 340, 480, 640, 720', sizes: '(min-width: 750px) 260px, 44vw', alt: '' }}
+              <span class="launch-reels__play" aria-hidden="true">{{ 'icon-play.svg' | inline_asset_content }}</span>
+            {%- endcapture -%}
+            <button class="launch-reels__tile launch-reels__open" type="button" popovertarget="{{ player }}" aria-label="{{ label | escape }}">
+              {{ card }}
+            </button>
+            <a class="launch-reels__tile launch-reels__fallback" href="{{ reel_url | escape }}" aria-label="{{ label | escape }}">
+              {{ card }}
+            </a>
+            <div class="launch-reels__player" id="{{ player }}" popover aria-label="{{ label | escape }}">
+              <div class="launch-reels__actions">
+                <a href="{{ reel_url | escape }}">Open on Instagram <span aria-hidden="true">↗</span></a>
+                <button type="button" popovertarget="{{ player }}" popovertargetaction="hide" autofocus>Close</button>
+              </div>
+              <iframe
+                data-src="{{ reel_url | append: 'embed/' | escape }}"
+                title="{{ label | escape }}"
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="fullscreen; encrypted-media; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+          {%- else -%}
+            <a href="{{ reel_url | escape }}">{{ label | escape }} <span aria-hidden="true">↗</span></a>
+          {%- endif -%}
         </li>
       {%- endif -%}
     {%- endif -%}
@@ -25,14 +46,9 @@
 {%- endcapture -%}
 
 {%- if reel_cards != blank -%}
-  <section class="launch-reels" aria-label="KOCK KROCH Instagram Reels">
+  <section id="KockInstagramReels" class="launch-reels" aria-label="KOCK KROCH Instagram Reels">
     <div class="launch-shell">
       <ul class="launch-reels__grid" role="list">{{ reel_cards }}</ul>
-      {%- if section.settings.profile != blank -%}
-        <p class="launch-reels__profile">
-          <a href="{{ section.settings.profile | escape }}">All reels on Instagram <span aria-hidden="true">↗</span></a>
-        </p>
-      {%- endif -%}
     </div>
   </section>
 {%- elsif request.design_mode -%}
@@ -41,26 +57,120 @@
 
 {% stylesheet %}
   .launch-reels {
-    padding-block: clamp(36px, 6vw, 84px);
+    padding-block: clamp(28px, 4vw, 64px);
     background: var(--launch-bone);
     border-block-start: 1px solid var(--launch-line);
+    scroll-margin-top: 75px;
   }
 
   .launch-reels__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 360px));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 286px));
     justify-content: center;
-    gap: clamp(20px, 3vw, 36px);
+    gap: clamp(12px, 2vw, 28px);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .launch-reels__card {
-    min-width: 0;
+  @media (max-width: 749px) {
+    .launch-reels__grid {
+      display: flex;
+      justify-content: start;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: thin;
+    }
+
+    .launch-reels__card {
+      flex: 0 0 calc((100% - clamp(12px, 2vw, 28px)) / 2);
+      scroll-snap-align: start;
+    }
   }
 
-  .launch-reels__card iframe {
+  .launch-reels__tile {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    padding: 0;
+    aspect-ratio: 9 / 16;
+    border: 0;
+    border-radius: 6px;
+    background: #181818;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .launch-reels__tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .launch-reels__play {
+    display: grid;
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 50%;
+    background: #141414b8;
+  }
+
+  .launch-reels__play svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .launch-reels__open,
+  .launch-reels__player {
+    display: none;
+  }
+
+  @supports selector(:popover-open) {
+    .launch-reels__card:has([data-launch-connected]) .launch-reels__open,
+    .launch-reels__player:popover-open {
+      display: block;
+    }
+
+    .launch-reels__card:has([data-launch-connected]) .launch-reels__fallback {
+      display: none;
+    }
+  }
+
+  .launch-reels__player {
+    width: min(calc(100% - 24px), 375px);
+    max-height: calc(100% - 24px);
+    padding: 0;
+    overflow: auto;
+    border: 0;
+    background: var(--launch-bone);
+    color: var(--launch-ink);
+  }
+
+  .launch-reels__player::backdrop {
+    background: #141414ba;
+  }
+
+  .launch-reels__actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-inline: 13px;
+  }
+
+  .launch-reels__actions button,
+  .launch-reels__actions a {
+    min-height: 44px;
+    align-content: center;
+    color: inherit;
+  }
+
+  .launch-reels__player iframe {
     display: block;
     width: 100%;
     height: auto;
@@ -68,47 +178,20 @@
     border: 0;
     background: #fff;
   }
-
-  .launch-reels__card a,
-  .launch-reels__profile a {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 44px;
-    color: inherit;
-    text-underline-offset: 0.21em;
-  }
-
-  .launch-reels__profile {
-    margin: 14px 0 0;
-    text-align: center;
-  }
-
-  @media (max-width: 749px) {
-    .launch-reels__grid {
-      grid-template-columns: none;
-      grid-auto-columns: min(100%, 340px);
-      grid-auto-flow: column;
-      justify-content: start;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-    }
-
-    .launch-reels__card {
-      scroll-snap-align: start;
-    }
-  }
 {% endstylesheet %}
 
 {% schema %}
 {
   "name": "Instagram reels",
-  "settings": [{ "type": "url", "id": "profile", "label": "Instagram Reels profile link" }],
   "blocks": [
     {
       "type": "reel",
       "name": "Reel",
-      "settings": [{ "type": "url", "id": "permalink", "label": "Public Instagram Reel link" }]
+      "settings": [
+        { "type": "url", "id": "permalink", "label": "Public Instagram Reel link" },
+        { "type": "image_picker", "id": "cover", "label": "Reel cover" },
+        { "type": "text", "id": "label", "label": "Accessible description" }
+      ]
     }
   ],
   "presets": [{ "name": "Instagram reels" }]

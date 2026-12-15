@@ -22,7 +22,7 @@
             "icons_style": "arrow",
             "slideshow_controls_style": "thumbnails",
             "slideshow_mobile_controls_style": "thumbnails",
-            "thumbnail_position": "bottom",
+            "thumbnail_position": "left",
             "thumbnail_width": 72,
             "thumbnail_radius": 0,
             "aspect_ratio": "1/1.25",
@@ -50,7 +50,7 @@
             "custom_width_mobile": 100,
             "height": "fit",
             "details_position": "flex-start",
-            "gap": 22,
+            "gap": 18,
             "sticky_details_desktop": true,
             "background_media": "none",
             "background_color": "",
@@ -78,7 +78,7 @@
                 "align_baseline": false,
                 "horizontal_alignment_flex_direction_column": "flex-start",
                 "vertical_alignment_flex_direction_column": "center",
-                "gap": 12,
+                "gap": 8,
                 "width": "fill",
                 "custom_width": 100,
                 "width_mobile": "fill",
@@ -107,30 +107,8 @@
               },
               "blocks": {
                 "text_nXdFcd": {
-                  "type": "text",
-                  "name": "t:names.title",
-                  "settings": {
-                    "text": "<h1>{{ closest.product.title }}</h1>",
-                    "width": "fit-content",
-                    "max_width": "normal",
-                    "alignment": "left",
-                    "type_preset": "h3",
-                    "font": "var(--font-body--family)",
-                    "font_size": "1rem",
-                    "line_height": "normal",
-                    "letter_spacing": "normal",
-                    "case": "none",
-                    "wrap": "pretty",
-                    "text_color": "",
-                    "background": false,
-                    "background_color": "#00000026",
-                    "corner_radius": 0,
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
+                  "type": "launch-product-title",
+                  "settings": {}
                 },
                 "group_8B3NLh": {
                   "type": "group",
@@ -347,12 +325,21 @@
         "gap": 24,
         "enable_sticky_add_to_cart": true,
         "background_color": "{{ settings.color_palette.color1 }}",
-        "padding-block-start": 24,
-        "padding-block-end": 64
+        "padding-block-start": 6,
+        "padding-block-end": 44
+      }
+    },
+    "related": {
+      "type": "launch-collection",
+      "settings": {
+        "heading": "More from the drop",
+        "collection": "launch-drop",
+        "description": ""
       }
     }
   },
   "order": [
-    "main"
+    "main",
+    "related"
   ]
 }

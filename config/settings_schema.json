@@ -8,6 +8,18 @@
     "theme_support_url": "https://support.shopify.com/"
   },
   {
+    "name": "Drop navigation",
+    "settings": [
+      { "type": "collection", "id": "launch_nav_collection", "label": "Collection in Shop menu" },
+      { "type": "header", "content": "Private review" },
+      { "type": "checkbox", "id": "launch_studio_review", "label": "Enable the studio preview catalog", "info": "For the unpublished review theme only. Turn off before release to use the Shopify catalog and checkout.", "default": false },
+      { "type": "image_picker", "id": "launch_nav_k001_photo", "label": "K001 photo" },
+      { "type": "image_picker", "id": "launch_nav_k002_photo", "label": "K002 photo" },
+      { "type": "image_picker", "id": "launch_nav_k003_photo", "label": "K003 photo" },
+      { "type": "image_picker", "id": "launch_nav_k005_photo", "label": "K005 photo" }
+    ]
+  },
+  {
     "name": "t:names.logo_and_favicon",
     "settings": [
       {
@@ -29,7 +41,12 @@
         "type": "image_picker",
         "id": "launch_wordmark",
         "label": "Campaign wordmark",
-        "info": "White-on-black artwork shared by the header and homepage hero."
+        "info": "White-on-black artwork shared by the header, homepage and footer."
+      },
+      {
+        "type": "image_picker",
+        "id": "launch_share_image",
+        "label": "Homepage social sharing image"
       },
       {
         "type": "range",

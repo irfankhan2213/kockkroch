@@ -1,0 +1,88 @@
+<section class="kk-values" aria-label="What defines KOCK KROCH">
+  <ul class="launch-shell kk-values__grid" role="list">
+    <li>
+      <span class="kk-values__mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <path d="M11 5 4 9l-2 7 6 2 1-3v12h14V15l1 3 6-2-2-7-7-4a5 5 0 0 1-10 0Z"/>
+          <path d="M9 23h14M10 6a6 6 0 0 0 12 0M4 13l4 1m16 0 4-1"/>
+        </svg>
+      </span>
+      <h2>Fabric &amp; fit</h2>
+      <p>From the cut of the body to the rib at the cuff.</p>
+    </li>
+    <li>
+      <span class="kk-values__mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <path d="M4 7h10v10L7 25H3l5-9H4ZM19 7h10v10l-7 8h-4l5-9h-4Z"/>
+        </svg>
+      </span>
+      <h2>Rebellious words</h2>
+      <p>Say what you think. Wear it on your sleeve.</p>
+    </li>
+    <li>
+      <span class="kk-values__mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <path d="m5 3 7 4m15-4-7 4m-3 0 4 4H11l4-4Zm-7 6h12l2 6-6 8h-4l-6-8Zm6 0v14M9 13l-4-1-2 7m20-6 4-1 2 7M8 18l-3 5v5m19-10 3 5v5m-16-8 5 3 5-3m-10-4 5 3 5-3"/>
+        </svg>
+      </span>
+      <h2>Robotic emblem</h2>
+      <p>A survivor from nature, redrawn as a machine.</p>
+    </li>
+    <li>
+      <span class="kk-values__mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <path d="M4 11V4h7m10 0h7v7m0 10v7h-7m-10 0H4v-7"/>
+          <path d="m16 7 3 6 6 3-6 3-3 6-3-6-6-3 6-3Z"/>
+        </svg>
+      </span>
+      <h2>Original graphics</h2>
+      <p>Each print tells a part of our story.</p>
+    </li>
+  </ul>
+</section>
+{% stylesheet %}
+  .kk-values { background: var(--launch-bone); border-top: 1px solid var(--launch-line); }
+  .kk-values__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    padding-block: clamp(44px, 5vw, 80px);
+    margin-block: 0;
+    list-style: none;
+    text-align: center;
+  }
+  .kk-values__mark {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    place-items: center;
+    border: 1px solid #b9b9b5;
+    border-radius: 50%;
+  }
+  .kk-values__mark svg {
+    width: 32px;
+    height: 32px;
+    stroke: currentColor;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+  }
+  .kk-values h2 {
+    margin: 0 0 8px;
+    font-size: clamp(.98rem, 1.35vw, 1.35rem);
+    line-height: 1.12;
+    font-weight: 640;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+    text-transform: uppercase;
+  }
+  .kk-values p { margin: 0 auto; max-width: 25ch; color: var(--launch-muted); font-size: .95rem; line-height: 1.46; text-wrap: balance; }
+  @media (max-width: 749px) {
+    .kk-values__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 18px; }
+    .kk-values__mark { width: 52px; height: 52px; margin-bottom: 13px; }
+    .kk-values__mark svg { width: 27px; height: 27px; }
+    .kk-values p { font-size: .86rem; }
+  }
+{% endstylesheet %}

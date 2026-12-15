@@ -48,10 +48,17 @@
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
     {{ 'launch.css' | asset_url | stylesheet_tag }}
+    {% if request.page_type == 'index' or settings.launch_studio_review or request.design_mode %}
+      {{ 'launch-studio.css' | asset_url | stylesheet_tag }}
+    {% endif %}
     {% if request.page_type == 'index' or request.design_mode %}
       <script type="module" src="{{ 'launch-film.js' | asset_url }}"></script>
     {% endif %}
 
+    {% if request.page_type == 'product' or template.suffix contains 'k00' or request.design_mode %}
+      {{ 'launch-product.css' | asset_url | stylesheet_tag }}
+      <script type="module" src="{{ 'studio-film.js' | asset_url }}"></script>
+    {% endif %}
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
     {% endif %}
@@ -65,7 +72,15 @@
 
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
-    <div class="page-wrapper">
+    <div class="page-wrapper" id="PageTop">
+      <div class="launch-band">
+        <div class="launch-shell">
+          <span>Survive anywhere.</span>
+          <a href="https://www.instagram.com/kockkroch/" target="_blank" rel="noopener">
+            @kockkroch <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
       <div id="header-group">
         {% sections 'header-group' %}
       </div>
@@ -185,7 +200,16 @@
         data-product-transition="{{ settings.transition_to_main_product }}"
         data-template="{{ template }}"
       >
-        {{ content_for_layout }}
+        {% if settings.launch_studio_review and request.page_type == 'search' %}
+          {% render 'launch-finder' %}
+        {% elsif settings.launch_studio_review and request.page_type == 'list-collections' %}
+          <div class="launch-shell launch-collection">
+            <header class="launch-section-header"><h1>Launch Drop</h1></header>
+            {% render 'launch-menu', placement: 'desktop' %}
+          </div>
+        {% else %}
+          {{ content_for_layout }}
+        {% endif %}
       </main>
 
       <footer>

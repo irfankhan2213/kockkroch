@@ -7,8 +7,17 @@
   endif
 -%}
 
-{% unless product_resource == blank %}
+{% capture review_mode %}{% render 'launch-preview-only', item: product_resource %}{% endcapture %}
+{% unless product_resource == blank or review_mode != blank %}
   {% render 'variant-main-picker', product_resource: product_resource, section: section, product: product %}
+  {% if request.page_type == 'product' and product_resource.id == product.id and product_resource.options.size == 1 %}
+    {% assign style_code = product_resource.title | split: ' ' | first %}
+    {% assign launch_codes = 'K001,K002,K003,K005' | split: ',' %}
+    {% assign size_name = product_resource.options.first | downcase %}
+    {% if launch_codes contains style_code and size_name == 'size' %}
+      {% render 'launch-sizing', item: product_resource, code: style_code, uid: section.id %}
+    {% endif %}
+  {% endif %}
 {% endunless %}
 
 {% schema %}

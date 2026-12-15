@@ -2,9 +2,9 @@
 <section class="k13-duo">
   <a href="{{ section.settings.link_a | default: '/collections/all' }}" class="k13-duo__cell">
     {% if section.settings.image_a != blank %}
-      <img src="{{ section.settings.image_a | image_url: width: 1400 }}" alt="{{ section.settings.title_a | strip_html | escape }}" loading="lazy">
+      <img width="{{ section.settings.image_a.width }}" height="{{ section.settings.image_a.height }}" src="{{ section.settings.image_a | image_url: width: 1400 }}" alt="{{ section.settings.title_a | strip_html | escape }}" loading="lazy">
     {% else %}
-      <img src="{{ 'kockkroch-acid-wash-240gsm-back.png' | asset_url }}" alt="{{ section.settings.title_a | strip_html | escape }}" loading="lazy">
+      <img width="1200" height="1200" src="{{ 'kockkroch-acid-wash-240gsm-back.png' | asset_url }}" alt="{{ section.settings.title_a | strip_html | escape }}" loading="lazy">
     {% endif %}
     <div class="k13-duo__copy">
       <span class="rule" style="background:{{ section.settings.accent_a | default: '#2E9BFF' }}"></span>
@@ -15,9 +15,9 @@
   </a>
   <a href="{{ section.settings.link_b | default: '/collections/all' }}" class="k13-duo__cell">
     {% if section.settings.image_b != blank %}
-      <img src="{{ section.settings.image_b | image_url: width: 1400 }}" alt="{{ section.settings.title_b | strip_html | escape }}" loading="lazy">
+      <img width="{{ section.settings.image_b.width }}" height="{{ section.settings.image_b.height }}" src="{{ section.settings.image_b | image_url: width: 1400 }}" alt="{{ section.settings.title_b | strip_html | escape }}" loading="lazy">
     {% else %}
-      <img src="{{ 'kockkroch-kok-f-180gsm-back.png' | asset_url }}" alt="{{ section.settings.title_b | strip_html | escape }}" loading="lazy">
+      <img width="1200" height="1200" src="{{ 'kockkroch-kok-f-180gsm-back.png' | asset_url }}" alt="{{ section.settings.title_b | strip_html | escape }}" loading="lazy">
     {% endif %}
     <div class="k13-duo__copy">
       <span class="rule" style="background:{{ section.settings.accent_b | default: '#F26B21' }}"></span>

@@ -29,14 +29,14 @@
           <div class="kk-product-card__media">
             <a href="{{ product.url }}">
               {% if product.featured_image != blank %}
-                <img
+                <img width="{{ product.featured_image.width }}" height="{{ product.featured_image.height }}"
                   src="{{ product.featured_image | image_url: width: 600 }}"
                   alt="{{ product.title | escape }}"
                   class="kk-product-card__img"
                   loading="lazy"
                 >
                 {% if product.images.size > 1 %}
-                  <img
+                  <img width="{{ product.images[1].width }}" height="{{ product.images[1].height }}"
                     src="{{ product.images[1] | image_url: width: 600 }}"
                     alt="{{ product.title | escape }}"
                     class="kk-product-card__img-hover"

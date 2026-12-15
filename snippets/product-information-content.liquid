@@ -92,11 +92,13 @@
   style="{% render 'spacing-style', settings: settings %} --gap: {{ settings.gap }}px;"
   data-testid="product-information"
 >
-  {% if request.page_type == 'product' and product.metafields.launch.fit.value != blank %}
-    {% if launch_collection.url != blank %}
+  {% if request.page_type == 'product' %}
+    {% if launch_collection.products != blank %}
       <a class="launch-product-back" href="{{ launch_collection.url }}">
         <span aria-hidden="true">←</span> {{ launch_collection.title | escape }}
       </a>
+    {% elsif product.title contains 'K00' %}
+      <a class="launch-product-back" href="{{ routes.root_url }}#LaunchCollection"><span aria-hidden="true">←</span> Launch Drop</a>
     {% endif %}
   {% endif %}
   {% if settings.desktop_media_position == 'left' and product_has_media and request.page_type == 'product' %}

@@ -58,7 +58,9 @@
   "
 >
   {% if cart.empty? or force_empty %}
-    {%- if shop.customer_accounts_enabled and customer == null -%}
+    {%- if settings.launch_studio_review -%}
+      <p class="launch-cart-note">Drop 01 is coming soon. Select a size on any piece to ask about availability.</p>
+    {%- elsif shop.customer_accounts_enabled and customer == null -%}
       <p>
         {{ 'actions.log_in_html' | t: link: routes.account_login_url }}
       </p>
@@ -66,10 +68,10 @@
 
     <a
       class="button cart-items__empty-button"
-      href="{{ settings.empty_cart_button_link | default: routes.all_products_collection_url }}"
+      href="{% if settings.launch_studio_review %}{{ routes.all_products_collection_url }}{% else %}{{ settings.empty_cart_button_link | default: routes.all_products_collection_url }}{% endif %}"
     >
       <span class="button-text">
-        {{ 'actions.continue_shopping' | t }}
+        {% if settings.launch_studio_review %}Explore the drop{% else %}{{ 'actions.continue_shopping' | t }}{% endif %}
       </span>
     </a>
   {%- else -%}

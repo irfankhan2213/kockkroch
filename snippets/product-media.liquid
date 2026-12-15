@@ -126,18 +126,22 @@
           </script>
         {%- endif -%}
       {% when 'video', 'external_video' %}
-        {% assign disable_video_controls = true %}
-        {% if show_video_controls %}
-          {% assign disable_video_controls = false %}
+        {% if show_video_controls and media.media_type == 'video' %}
+          {% render 'studio-film', film: media %}
+        {% else %}
+          {% assign disable_video_controls = true %}
+          {% if show_video_controls %}
+            {% assign disable_video_controls = false %}
+          {% endif %}
+          {%- render 'video',
+            video: media,
+            video_loop: block.settings.video_loop,
+            widths: widths,
+            sizes: sizes,
+            loading: loading,
+            disable_controls: disable_video_controls
+          -%}
         {% endif %}
-        {%- render 'video',
-          video: media,
-          video_loop: block.settings.video_loop,
-          widths: widths,
-          sizes: sizes,
-          loading: loading,
-          disable_controls: disable_video_controls
-        -%}
     {% endcase %}
   {% endunless %}
 </div>

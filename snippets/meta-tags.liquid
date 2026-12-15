@@ -1,7 +1,6 @@
 {% doc %}
   Renders all meta tags for the page including Open Graph, Twitter Cards, and SEO tags.
 
-  @param {object} [product] - The product object, available on product pages for price meta tags.
 {% enddoc %}
 
 <meta charset="utf-8">
@@ -15,7 +14,7 @@
 >
 <meta
   name="theme-color"
-  content=""
+  content="#f5f5f3"
 >
 
 {%- liquid
@@ -23,11 +22,43 @@
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'
   assign brand_name = 'KOCK KROCH'
-  if request.page_type == 'index'
-    assign og_title = 'KOCK KROCH | Launch Drop'
-    assign og_description = 'Explore the KOCK KROCH launch drop: a relaxed crewneck and two graphic hoodies.'
+  assign og_description = page_description | default: shop.description | default: brand_name
+  assign canonical = canonical_url
+  assign preview_piece = false
+  if request.page_type == 'collection' and template.suffix contains 'k00' and settings.launch_studio_review
+    assign preview_piece = true
   endif
-  assign og_description = page_description | default: shop.description | default: shop.name
+  if preview_piece
+    assign canonical = request.origin | append: request.path | append: '?view=' | append: template.suffix
+    assign og_url = canonical
+    assign preview_image_key = 'launch_nav_' | append: template.suffix | append: '_photo'
+    assign page_image = settings[preview_image_key] | default: settings.launch_share_image
+    case template.suffix
+      when 'k001'
+        assign og_title = 'K001 Relaxed Crewneck'
+      when 'k002'
+        assign og_title = 'K002 Relaxed Hoodie'
+      when 'k003'
+        assign og_title = 'K003 Regular Hoodie'
+      when 'k005'
+        assign og_title = 'K005 Regular Zip Hoodie'
+    endcase
+    assign og_description = og_title | append: ' | KOCK KROCH studio preview'
+  elsif request.page_type == 'collection' and settings.launch_studio_review
+    assign og_title = 'Launch Drop'
+    assign og_description = 'Compare all four KOCK KROCH silhouettes in Drop 01.'
+    assign page_image = settings.launch_share_image
+  elsif request.page_type == 'index'
+    assign og_title = 'KOCK KROCH | Launch Drop'
+    assign og_description = 'Shop KOCK KROCH Drop 01. Four black streetwear pieces in 340 GSM fleece, from a relaxed crewneck to pullovers and a full-zip hoodie.'
+    assign page_image = page_image | default: settings.launch_share_image
+  elsif request.page_type == 'page' and page.handle == 'about'
+    assign og_title = 'Our Story | KOCK KROCH'
+    assign og_description = 'Discover the robotic insect behind KOCK KROCH and the story of a streetwear label built around individuality and survival.'
+  elsif request.page_type == 'page' and page.handle == 'contact'
+    assign og_title = 'Contact | KOCK KROCH'
+    assign og_description = 'Ask KOCK KROCH about fit, garment measurements, delivery, returns or an existing order.'
+  endif
 
   if request.page_type == 'product'
     assign og_type = 'product'
@@ -38,6 +69,9 @@
   endif
 %}
 
+{% if settings.launch_studio_review or theme.role == 'unpublished' or theme.role == 'development' %}
+  <meta name="robots" content="noindex,nofollow">
+{% endif %}
 <meta
   property="og:site_name"
   content="{{ brand_name }}"
@@ -62,11 +96,11 @@
 {%- if page_image -%}
   <meta
     property="og:image"
-    content="http:{{ page_image | image_url }}"
+    content="https:{{ page_image | image_url: width: 1600 }}"
   >
   <meta
     property="og:image:secure_url"
-    content="https:{{ page_image | image_url }}"
+    content="https:{{ page_image | image_url: width: 1600 }}"
   >
   <meta
     property="og:image:width"
@@ -117,10 +151,10 @@
 
 <link
   rel="canonical"
-  href="{{ canonical_url }}"
+  href="{{ canonical | escape }}"
 >
 
-{% if page_description or request.page_type == 'index' %}
+{% if page_description or request.page_type == 'index' or request.page_type == 'page' or settings.launch_studio_review %}
   <meta
     name="description"
     content="{{ og_description | escape }}"
