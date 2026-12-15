@@ -799,14 +799,19 @@ body:has(.launch-film-dialog[open]), body:has(.launch-reels__player:popover-open
   }
   .launch-button { min-height: 48px; padding: 11px 15px; gap: 18px; font-size: .72rem; }
   .launch-hero__stage {
-    --model-height: clamp(264px, min(87vw, 44svh), 440px);
-    --stage-top: calc(19vw + 24px);
+    --model-height: clamp(320px, min(92vw, 50svh), 460px);
+    --stage-top: 12px;
     min-height: auto;
     padding: calc(var(--model-height) + var(--stage-top) + 11px) var(--launch-gutter) 24px;
     column-gap: 10px;
   }
-  .launch-hero__stage--no-model { --model-height: 152px; }
-  .launch-hero__wordmark { inset: 10px -1.45% auto -2%; transform: none; }
+  .launch-hero__stage--no-model { --stage-top: calc(19vw + 24px); --model-height: 152px; }
+  .launch-hero__wordmark {
+    inset: auto -1.45% auto -2%;
+    top: calc(var(--stage-top) + var(--model-height) * .45);
+    transform: translateY(-50%);
+  }
+  .launch-hero__stage--no-model .launch-hero__wordmark { top: 10px; transform: none; }
   .launch-hero__model { inset: var(--stage-top) 2% auto 10%; height: var(--model-height); }
   .launch-hero__stage--motion .launch-hero__model { top: var(--stage-top); left: 54%; height: var(--model-height); }
   .launch-motion { --mark: 54%; }
@@ -815,7 +820,7 @@ body:has(.launch-film-dialog[open]), body:has(.launch-reels__player:popover-open
   .launch-hero__stage:has(.launch-motion[data-phase='walk']) .launch-hero__intro {
     animation: launch-still .36s 2.6s backwards;
   }
-  .launch-hero__intro { top: calc(var(--stage-top) + 9%); max-width: 26vw; }
+  .launch-hero__intro { top: calc(var(--stage-top) + 4%); max-width: 26vw; }
   .launch-hero__intro .launch-kicker { font-size: .66rem; letter-spacing: .15em; margin-bottom: 6px; }
   .launch-hero__intro .launch-kicker::after { width: 20px; }
   .launch-hero__statement { font-size: clamp(.76rem, 3.33vw, .93rem); }
