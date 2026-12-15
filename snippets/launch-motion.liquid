@@ -29,10 +29,10 @@
     </defs>
   </svg>
   <div class="launch-motion__stage" aria-hidden="true">
-    <video class="launch-motion__walk" muted playsinline preload="none" tabindex="-1"
+    <video class="launch-motion__walk" muted playsinline crossorigin="anonymous" preload="none" tabindex="-1"
       data-hd="{% render 'launch-video-url', url: walk_hd.url %}"
       data-sd="{% render 'launch-video-url', url: walk_sd.url %}"></video>
-    <video class="launch-motion__pose" muted loop playsinline preload="none" tabindex="-1"
+    <video class="launch-motion__pose" muted loop playsinline crossorigin="anonymous" preload="none" tabindex="-1"
       data-hd="{% render 'launch-video-url', url: pose_hd.url %}"
       data-sd="{% render 'launch-video-url', url: pose_sd.url %}"></video>
   </div>

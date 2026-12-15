@@ -22,9 +22,101 @@ class LaunchMotion extends HTMLElement {
     let failed = false;
     let outstanding;
     let startTimer;
+    let drawRaf;
     const rendition = stage.clientHeight * (devicePixelRatio || 1) <= 720 ? 'sd' : 'hd';
+
+    // WebGL alpha key removes the studio white backdrop directly into transparent RGBA so Safari, Android, and desktop never paint an opaque rectangle.
+    const createKeyer = (video) => {
+      const canvas = document.createElement('canvas');
+      canvas.className = video.className;
+      canvas.setAttribute('aria-hidden', 'true');
+      const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+      if (!gl) return null;
+      const vsSrc = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+      const fsSrc = 'precision mediump float;uniform sampler2D t;varying vec2 uv;void main(){vec4 c=texture2D(t,uv);float a=clamp(-0.35*c.r-0.9*c.g-2.75*c.b+3.75,0.,1.);vec3 rgb=(a>0.02&&a<0.98)?clamp((c.rgb-(1.-a))/max(a,0.05),0.,1.):c.rgb;gl_FragColor=vec4(rgb*a,a);}';
+      const compile = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+      };
+      const vs = compile(gl.VERTEX_SHADER, vsSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      const prog = vs && fs ? gl.createProgram() : null;
+      if (!prog) return null;
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+      gl.useProgram(prog);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'p');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.clearColor(0, 0, 0, 0);
+      stage.appendChild(canvas);
+      return {
+        canvas,
+        draw: () => {
+          if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) return false;
+          if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+          }
+          try {
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            return true;
+          } catch {
+            canvas.remove();
+            return null;
+          }
+        },
+        destroy: () => {
+          gl.deleteTexture(tex);
+          gl.deleteBuffer(buf);
+          gl.deleteProgram(prog);
+          canvas.remove();
+        },
+      };
+    };
+    const keyers = new Map();
+    const walkKeyer = createKeyer(walk);
+    const poseKeyer = createKeyer(pose);
+    if (walkKeyer) keyers.set(walk, walkKeyer);
+    if (poseKeyer) keyers.set(pose, poseKeyer);
+    const drawFrame = (video) => {
+      const k = keyers.get(video);
+      if (!k) return;
+      const ok = k.draw();
+      if (ok === null) {
+        keyers.delete(video);
+        delete this.dataset.keyed;
+      } else if (ok) {
+        this.dataset.keyed = 'webgl';
+      }
+    };
+    const pumpRender = () => {
+      cancelAnimationFrame(drawRaf);
+      if (signal.aborted || paused || document.hidden || !visible || dialog?.open) return;
+      drawFrame(active);
+      if (!active.paused) drawRaf = requestAnimationFrame(pumpRender);
+    };
+
     const load = (video) => {
       if (video.hasAttribute('src')) return;
+      video.crossOrigin = 'anonymous';
       video.muted = true;
       video.defaultMuted = true;
       video.preload = 'auto';
@@ -103,7 +195,7 @@ class LaunchMotion extends HTMLElement {
     const align = () => {
       const progress = Math.max(0, Math.min(1, (walk.currentTime - .92) / 1.58));
       const remaining = (1 - progress) ** 2;
-      walk.style.setProperty('--approach', (-extra * remaining).toFixed(2) + 'px');
+      stage.style.setProperty('--approach', (-extra * remaining).toFixed(2) + 'px');
     };
     const track = () => {
       align();
@@ -126,9 +218,14 @@ class LaunchMotion extends HTMLElement {
       video.addEventListener('playing', () => {
         if (active !== video || failed || paused || reduced.matches) return;
         clearTimeout(startTimer);
+        drawFrame(video);
         this.dataset.phase = video === walk ? 'walk' : 'pose';
         button.hidden = false;
         updateButton();
+        pumpRender();
+      }, { signal });
+      video.addEventListener('loadeddata', () => {
+        if (video === active) drawFrame(video);
       }, { signal });
       video.addEventListener('error', () => {
         if (signal.aborted) return;
@@ -160,6 +257,9 @@ class LaunchMotion extends HTMLElement {
     signal.addEventListener('abort', () => {
       clearTimeout(startTimer);
       cancelAnimationFrame(callback);
+      cancelAnimationFrame(drawRaf);
+      keyers.forEach((k) => k.destroy());
+      keyers.clear();
       size.disconnect();
       watcher.disconnect();
       overlay.disconnect();

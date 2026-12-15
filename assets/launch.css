@@ -358,6 +358,8 @@
 .launch-motion__stage {
   position: absolute;
   inset: 0 0 4%;
+}
+.launch-motion:not([data-keyed='webgl']) .launch-motion__stage {
   mix-blend-mode: multiply;
 }
 .launch-motion__stage::before {
@@ -376,8 +378,7 @@
   animation: launch-still 1.1s 3.45s both;
 }
 .launch-motion:has([data-paused='true']) .launch-motion__stage::before { animation-play-state: paused; }
-.launch-motion video {
-  filter: var(--cutout);
+.launch-motion :is(video, canvas) {
   position: absolute;
   inset: 0 auto auto var(--mark);
   height: 100%;
@@ -388,10 +389,16 @@
   border: none;
   background: transparent;
 }
+.launch-motion:not([data-keyed='webgl']) video { filter: var(--cutout); }
+.launch-motion[data-keyed='webgl'] video { filter: none; }
 .launch-motion__walk { aspect-ratio: 10 / 9; transform: translateX(calc(-80% + var(--approach, 0px))); }
 .launch-motion__pose { aspect-ratio: 4 / 9; transform: translateX(-50%); }
-.launch-motion[data-phase='walk'] .launch-motion__walk,
-.launch-motion[data-phase='pose'] .launch-motion__pose { opacity: 1; }
+.launch-motion[data-keyed='webgl'][data-phase='walk'] video.launch-motion__walk,
+.launch-motion[data-keyed='webgl'][data-phase='pose'] video.launch-motion__pose { opacity: 0.001; }
+.launch-motion[data-phase='walk'] canvas.launch-motion__walk,
+.launch-motion[data-phase='pose'] canvas.launch-motion__pose,
+.launch-motion:not([data-keyed='webgl'])[data-phase='walk'] video.launch-motion__walk,
+.launch-motion:not([data-keyed='webgl'])[data-phase='pose'] video.launch-motion__pose { opacity: 1; }
 .launch-hero__stage:has(.launch-motion:is([data-phase='walk'],[data-phase='pose'])) .launch-hero__model { visibility: hidden; }
 .launch-motion__toggle {
   z-index: 4;
