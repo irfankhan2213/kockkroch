@@ -48,7 +48,7 @@
     endif
   elsif request.page_type == 'index'
     assign og_title = 'KOCK KROCH | Launch Drop'
-    assign og_description = 'Shop KOCK KROCH Drop 01. Four black streetwear pieces in 340 GSM fleece, from a relaxed crewneck to pullovers and a full-zip hoodie.'
+    assign og_description = 'Shop KOCK KROCH Drop 01. Four black streetwear pieces in 340 GSM 3-thread fleece, from a relaxed crewneck to pullovers and a full-zip hoodie.'
     assign page_image = page_image | default: settings.launch_share_image
   elsif request.page_type == 'page' and page.handle == 'about'
     assign og_title = 'Our Story | KOCK KROCH'

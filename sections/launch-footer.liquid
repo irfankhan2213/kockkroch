@@ -35,6 +35,11 @@
       {% if pages.contact and shop.shipping_policy.body == blank or pages.contact and shop.refund_policy.body == blank %}
         <a href="{{ pages.contact.url }}?topic=shipping#Message">Shipping &amp; returns</a>
       {% endif %}
+      {% if shop.terms_of_service.body != blank %}
+        <a href="{{ shop.terms_of_service.url }}">{{ shop.terms_of_service.title | escape }}</a>
+      {% else %}
+        <a href="#terms" data-launch-terms-open aria-haspopup="dialog">Terms &amp; Conditions</a>
+      {% endif %}
       <a href="{{ routes.search_url }}">Search</a>
     </nav>
     <nav class="launch-footer__links" aria-label="Social links">
@@ -52,6 +57,9 @@
     </a>
     <div class="launch-footer__copyright">
       <span>© {{ 'now' | date: '%Y' }} KOCK KROCH</span>
+      {% unless shop.terms_of_service.body != blank %}
+        <a href="#terms" data-launch-terms-open aria-haspopup="dialog">Terms &amp; Conditions</a>
+      {% endunless %}
       {% for policy in shop.policies %}
         {% unless policy.url == shop.shipping_policy.url or policy.url == shop.refund_policy.url or policy.body == blank %}
           <a href="{{ policy.url }}">{{ policy.title | escape }}</a>
@@ -60,6 +68,9 @@
     </div>
   </div>
 </div>
+{% unless shop.terms_of_service.body != blank %}
+  {% render 'launch-terms' %}
+{% endunless %}
 
 {% schema %}
 {

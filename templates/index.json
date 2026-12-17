@@ -4,7 +4,7 @@
       "type": "launch-hero",
       "settings": {
         "label": "Drop 01",
-        "statement": "Four cuts. Black 340 GSM fleece.",
+        "statement": "Four cuts. Black 340 GSM 3-thread fleece.",
         "collection": "launch-drop",
         "model_image": "shopify://shop_images/kk-stance-black-02.jpg",
         "entrance": "shopify://files/videos/kk-walk-black-02.mp4",
@@ -76,7 +76,7 @@
           "settings": {
             "code": "K001",
             "name": "Relaxed Crewneck",
-            "image": "shopify://shop_images/kk-look-k001-genz-v2.jpg"
+            "image": "shopify://shop_images/kk-look-k001-real-front.jpg"
           }
         },
         "k002": {
