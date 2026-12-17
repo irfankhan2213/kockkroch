@@ -3,7 +3,7 @@
 {% liquid
   assign block_settings = block.settings
   assign product = closest.product
-  if request.visual_preview_mode and product == blank
+  if request.visual_punpriced_style and product == blank
     assign product = collections.all.products.first
   endif
 
@@ -36,6 +36,10 @@
   endif
 %}
 
+{% capture unpriced_style %}{% render 'launch-price-guard', item: product %}{% endcapture %}
+{% if unpriced_style != blank %}
+  <div {{ block.shopify_attributes }}>{% render 'launch-size-enquiry', item: product %}</div>
+{% else %}
 <span
   class="buy-buttons-block buy-buttons-block--{{ block.id }}"
   {% if block_settings.text_color != blank %}
@@ -382,6 +386,7 @@
 {% endif %}
 
 {% render 'buy-buttons-styles' %}
+{% endif %}
 
 {% schema %}
 {

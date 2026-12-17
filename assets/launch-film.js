@@ -1,0 +1,138 @@
+const portrait = matchMedia('(max-width: 749px) and (orientation: portrait)');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function connectFilm(component) {
+  const button = component.querySelector('[data-film-open]');
+  const dialog = component.querySelector('dialog');
+  const video = dialog?.querySelector('video');
+  const direct = dialog?.querySelector('[data-film-direct]');
+  if (!button || !dialog?.showModal || !video || component.dataset.launchConnected) return;
+
+  component.dataset.launchConnected = 'true';
+  const controller = new AbortController();
+  const { signal } = controller;
+  const teaser = component.querySelector('[data-film-teaser]');
+  const toggle = component.querySelector('[data-film-toggle]');
+  let inView = false;
+  let userPaused = false;
+  let timer;
+  let fallback;
+
+  function syncTeaser() {
+    if (!teaser || !toggle) return;
+    toggle.hidden = reducedMotion.matches || Boolean(teaser.error);
+    if (toggle.hidden || !inView || userPaused || dialog.open || document.hidden) {
+      teaser.pause();
+      return;
+    }
+    if (!teaser.getAttribute('src')) teaser.src = teaser.dataset.filmTeaser;
+    teaser.play().catch(() => {
+      // The still is underneath the teaser. A blocked autoplay must never hide it.
+      if (teaser.paused) toggle.hidden = true;
+    });
+  }
+
+  if (teaser && toggle) {
+    const updateToggle = () => {
+      toggle.dataset.playing = String(!teaser.paused);
+      toggle.setAttribute('aria-label', teaser.paused ? toggle.dataset.playLabel : toggle.dataset.pauseLabel);
+    };
+    teaser.addEventListener('playing', () => {
+      teaser.dataset.ready = 'true';
+      toggle.hidden = false;
+      updateToggle();
+    }, { signal });
+    teaser.addEventListener('pause', updateToggle, { signal });
+    teaser.addEventListener('error', () => {
+      delete teaser.dataset.ready;
+      toggle.hidden = true;
+    }, { signal });
+    toggle.addEventListener('click', () => {
+      userPaused = !teaser.paused;
+      syncTeaser();
+    }, { signal });
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncTeaser();
+    });
+    observer.observe(component);
+    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+    reducedMotion.addEventListener('change', syncTeaser, { signal });
+  }
+
+  const fail = () => {
+    if (!dialog.open) return;
+    clearTimeout(timer);
+    if (fallback && video.getAttribute('src') !== fallback) {
+      video.src = fallback;
+      fallback = null;
+      video.play().catch(() => {}); // Native controls permit manual retry on iOS.
+    } else if (direct) {
+      direct.hidden = false;
+    }
+  };
+
+  video.addEventListener('error', fail, { signal });
+  video.addEventListener('waiting', () => {
+    clearTimeout(timer);
+    timer = setTimeout(fail, 8000);
+  }, { signal });
+  for (const name of ['pause', 'playing']) {
+    video.addEventListener(name, () => clearTimeout(timer), { signal });
+  }
+  button.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const source = portrait.matches ? video.dataset.mobile : video.dataset.desktop;
+    if (!source) return;
+    event.preventDefault();
+    fallback = portrait.matches ? video.dataset.mobileSmall : video.dataset.desktopSmall;
+    if (direct) {
+      direct.hidden = true;
+      direct.href = source;
+    }
+    const poster = portrait.matches ? video.dataset.mobilePoster : video.dataset.desktopPoster;
+    if (poster) video.poster = poster;
+    if (video.getAttribute('src') !== source) video.src = source;
+    if (video.ended) video.currentTime = 0;
+    dialog.showModal();
+    syncTeaser();
+    video.play().catch(() => {}); // Leave controls visible if autoplay is declined.
+  }, { signal });
+
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  }, { signal });
+  dialog.addEventListener('close', () => {
+    clearTimeout(timer);
+    video.pause();
+    syncTeaser();
+    button.focus({ preventScroll: true });
+  }, { signal });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) video.pause();
+    syncTeaser();
+  }, { signal });
+  component.closest('.shopify-section')?.addEventListener('shopify:section:unload', () => {
+    controller.abort();
+    clearTimeout(timer);
+    video.pause();
+    teaser?.pause();
+  }, { once: true });
+}
+
+function connectFilms(container) {
+  container.querySelectorAll('[data-launch-film]').forEach(connectFilm);
+  // Loading only while open avoids Instagram requests on initial page load and audio after closing.
+  for (const player of container.querySelectorAll('.launch-reels__player')) {
+    const frame = player.querySelector('iframe[data-src]');
+    if (!frame || player.dataset.launchConnected) continue;
+    player.dataset.launchConnected = 'true';
+    player.addEventListener('toggle', () => {
+      if (player.matches(':popover-open')) frame.src = frame.dataset.src;
+      else frame.removeAttribute('src');
+    });
+  }
+}
+
+connectFilms(document);
+document.addEventListener('shopify:section:load', (event) => connectFilms(event.target));

@@ -1,0 +1,24 @@
+{%- liquid
+  assign title = closest.product.title
+  assign code = title | split: ' ' | first
+  assign fit = closest.product.metafields.launch.fit.value
+  if fit == blank and code == 'K005'
+    assign fit = 'Regular fit'
+  endif
+-%}
+<div class="launch-product-title" {{ block.shopify_attributes }}>
+  {% if code.size == 4 and code contains 'K00' %}
+    <p class="launch-kicker">{{ code | escape }}{% if fit != blank %} &nbsp; / &nbsp; {{ fit | escape }}{% endif %}</p>
+    <h1>{{ title | remove_first: code | strip | escape }}</h1>
+  {% else %}
+    <h1>{{ title | escape }}</h1>
+  {% endif %}
+</div>
+{% schema %}
+{
+  "name": "Style and product title",
+  "tag": null,
+  "settings": [],
+  "presets": [{ "name": "Style and product title" }]
+}
+{% endschema %}

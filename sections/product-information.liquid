@@ -27,7 +27,8 @@
 {% render 'deferred-media-product-model-styles' %}
 {% render 'deferred-media-video-styles' %}
 
-{% if section.settings.enable_sticky_add_to_cart %}
+{% capture unpriced_style %}{% render 'launch-price-guard', item: closest.product %}{% endcapture %}
+{% if section.settings.enable_sticky_add_to_cart and unpriced_style == blank %}
   {% render 'fly-to-cart-styles' %}
 
   {% liquid

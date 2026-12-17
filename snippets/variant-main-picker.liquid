@@ -113,6 +113,7 @@
                   aria-label="{{ product_option_value.name | escape }}{% if product_option_value.available == false %} - {{ 'products.product.sold_out' | t }}{% endif %}"
                   {% if product_option_value.available == false %}
                     aria-disabled="true"
+                    {% if product_resource.options.size == 1 and request.page_type == 'product' and product_resource.id == product.id %}disabled{% endif %}
                   {% endif %}
                   data-previous-checked="false"
                   data-fieldset-index="{{ fieldset_index }}"

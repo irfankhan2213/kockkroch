@@ -1,0 +1,24 @@
+{% if section.settings.mode == 'story' %}
+  {% render 'launch-story-page', artwork: section.settings.artwork %}
+{% else %}
+  {% render 'launch-values' %}
+{% endif %}
+{% schema %}
+{
+  "name": "KOCK KROCH brand",
+  "settings": [
+    {
+      "type": "select",
+      "id": "mode",
+      "label": "Content",
+      "options": [
+        { "value": "values", "label": "Brand values" },
+        { "value": "story", "label": "Full story" }
+      ],
+      "default": "values"
+    },
+    { "type": "image_picker", "id": "artwork", "label": "Story emblem", "visible_if": "{{ section.settings.mode == 'story' }}" }
+  ],
+  "presets": [{ "name": "KOCK KROCH brand" }]
+}
+{% endschema %}

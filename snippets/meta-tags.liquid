@@ -1,7 +1,6 @@
 {% doc %}
   Renders all meta tags for the page including Open Graph, Twitter Cards, and SEO tags.
 
-  @param {object} [product] - The product object, available on product pages for price meta tags.
 {% enddoc %}
 
 <meta charset="utf-8">
@@ -15,14 +14,49 @@
 >
 <meta
   name="theme-color"
-  content=""
+  content="#f5f5f3"
 >
 
 {%- liquid
   assign og_title = page_title | default: shop.name
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'
-  assign og_description = page_description | default: shop.description | default: shop.name
+  assign brand_name = 'KOCK KROCH'
+  assign og_description = page_description | default: shop.description | default: brand_name
+  assign canonical = canonical_url
+  if request.page_type == 'collection' and template.suffix contains 'k00'
+    capture selected_path
+      render 'launch-piece-url', code: template.suffix
+    endcapture
+    if selected_path != blank
+      assign canonical = request.origin | append: selected_path
+      assign og_url = canonical
+      assign selected_handle = selected_path | split: '/' | last
+      assign selected_piece = all_products[selected_handle]
+      assign og_title = selected_piece.title
+      assign page_image = selected_piece.featured_image
+      assign og_description = selected_piece.description | strip_html | truncate: 155
+    endif
+  elsif request.page_type == 'list-collections' or collection.handle == 'frontpage' or collection.handle == 'all'
+    assign series = collections['launch-drop']
+    if series != blank
+      assign canonical = request.origin | append: series.url
+      assign og_url = canonical
+      assign og_title = series.title
+      assign og_description = series.description | strip_html | strip
+      assign page_image = series.featured_image
+    endif
+  elsif request.page_type == 'index'
+    assign og_title = 'KOCK KROCH | Launch Drop'
+    assign og_description = 'Shop KOCK KROCH Drop 01. Four black streetwear pieces in 340 GSM 3-thread fleece, from a relaxed crewneck to pullovers and a full-zip hoodie.'
+    assign page_image = page_image | default: settings.launch_share_image
+  elsif request.page_type == 'page' and page.handle == 'about'
+    assign og_title = 'Our Story | KOCK KROCH'
+    assign og_description = 'Discover the robotic insect behind KOCK KROCH and the story of a streetwear label built around individuality and survival.'
+  elsif request.page_type == 'page' and page.handle == 'contact'
+    assign og_title = 'Contact | KOCK KROCH'
+    assign og_description = 'Ask KOCK KROCH about fit, garment measurements, delivery, returns or an existing order.'
+  endif
 
   if request.page_type == 'product'
     assign og_type = 'product'
@@ -33,9 +67,12 @@
   endif
 %}
 
+{% if theme.role == 'unpublished' or theme.role == 'development' %}
+  <meta name="robots" content="noindex,nofollow">
+{% endif %}
 <meta
   property="og:site_name"
-  content="{{ shop.name }}"
+  content="{{ brand_name }}"
 >
 <meta
   property="og:url"
@@ -57,11 +94,11 @@
 {%- if page_image -%}
   <meta
     property="og:image"
-    content="http:{{ page_image | image_url }}"
+    content="https:{{ page_image | image_url: width: 1600 }}"
   >
   <meta
     property="og:image:secure_url"
-    content="https:{{ page_image | image_url }}"
+    content="https:{{ page_image | image_url: width: 1600 }}"
   >
   <meta
     property="og:image:width"
@@ -73,7 +110,7 @@
   >
 {%- endif -%}
 
-{%- if request.page_type == 'product' -%}
+{%- if request.page_type == 'product' and product.price > 0 -%}
   <meta
     property="og:price:amount"
     content="{{ product.price | money_without_currency | strip_html }}"
@@ -104,20 +141,20 @@
 >
 
 <title>
-  {{ page_title }}
+  {{ og_title | escape }}
   {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
   {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-  {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  {%- unless og_title contains brand_name %} &ndash; {{ brand_name }}{% endunless -%}
 </title>
 
 <link
   rel="canonical"
-  href="{{ canonical_url }}"
+  href="{{ canonical | escape }}"
 >
 
-{% if page_description %}
+{% if page_description or request.page_type == 'index' or request.page_type == 'page' or request.page_type == 'collection' or request.page_type == 'list-collections' %}
   <meta
     name="description"
-    content="{{ page_description | escape }}"
+    content="{{ og_description | escape }}"
   >
 {% endif %}

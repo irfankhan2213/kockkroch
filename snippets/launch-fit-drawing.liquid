@@ -1,0 +1,31 @@
+{% doc %}
+  Flat measuring guide with style-specific hood, zip, pocket and ribbing.
+  @param {string} code - Garment code
+{% enddoc %}
+<svg class="kk-fit-drawing" viewBox="0 0 300 264" aria-hidden="true" fill="none">
+  <g stroke="#1b1a19" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9">
+    <path fill="#fdfbf7" d="M116 47 66 64Q56 67 53 78L19 205l32 10 31-92-3 107 7 15h128l7-15-3-107 31 92 32-10-34-127q-3-11-13-14l-50-17Z"/>
+    <path fill="#e8e6df" d="m19 205 32 10-5 14-31-9zM281 205l-32 10 5 14 31-9zm-201 25h140l-6 15H86z"/>
+    <path d="m66 64 16 59m152-59-16 59M79 226h142m-200-26 31 10m227-10-31 10" stroke-width="1.3"/>
+    {% if code == 'K001' %}
+      <path fill="#e8e6df" d="M116 47q34 13 68 0c-4 40-64 40-68 0z"/>
+      <path d="M124 51c5 22 48 22 52 0"/>
+    {% else %}
+      <path fill="#fdfbf7" d="M115 48C113 14 130 7 150 7s37 7 35 41l-35 29z"/>
+      <path d="M118 49q9-20 32-20t32 20m-60-4 28 32 28-32M117 158h66c2 20 10 28 21 34v23H96v-23c11-6 19-14 21-34z"/>
+      <path d="M122 159q-4 28-26 38m82-38q4 28 26 38" stroke-width="1.2"/>
+      {% if code == 'K005' %}
+        <path d="M147 77v168m6-168v168M150 80v11" stroke-width="1.3"/>
+      {% endif %}
+    {% endif %}
+  </g>
+  <g stroke="#ca2818" stroke-width="2.3" stroke-linecap="square">
+    <path d="M82 132h136m-136-5v10m136-10v10M196 53v192m-5-192h10m-10 192h10M58 69 18 220m35-152 10 3M13 218l10 3"/>
+  </g>
+  <g fill="#bf2314" stroke="#fff" stroke-width="1.5">
+    <circle cx="141" cy="132" r="13"/><circle cx="196" cy="91" r="13"/><circle cx="40" cy="139" r="13"/>
+  </g>
+  <g fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle">
+    <text x="141" y="137">A</text><text x="196" y="96">B</text><text x="40" y="144">C</text>
+  </g>
+</svg>

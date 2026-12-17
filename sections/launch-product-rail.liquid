@@ -1,0 +1,47 @@
+{%- liquid
+  assign drop = section.settings.collection | default: collections['launch-drop']
+  assign entries = drop.products
+-%}
+
+{% if entries != blank %}
+  <nav class="launch-product-rail" aria-label="Explore the launch styles">
+    <ul class="launch-product-rail__list launch-shell" role="list">
+      {% for entry in entries limit: 4 %}
+        {%- liquid
+          assign item_url = entry.url
+          assign item_title = entry.title
+          assign item_image = entry.images[2] | default: entry.featured_image
+        -%}
+        {% if item_url != blank %}
+          <li>
+            <a class="launch-product-rail__item" href="{{ item_url | strip | escape }}">
+              {% if item_image %}
+                {{ item_image | image_url: width: 280 | image_tag: widths: '90, 140, 200, 280', sizes: '(min-width: 750px) 98px, 18vw', loading: 'lazy', alt: '' }}
+              {% endif %}
+              {% assign code = item_title | split: ' ' | first %}
+              <span class="launch-product-rail__copy">
+                {% if code contains 'K00' %}
+                  <span class="launch-product-rail__code">{{ code | escape }}</span>
+                  <strong>{{ item_title | remove_first: code | strip | escape }}</strong>
+                {% else %}
+                  <strong>{{ item_title | escape }}</strong>
+                {% endif %}
+                <span class="launch-product-rail__action" aria-hidden="true">View piece <span>↗</span></span>
+              </span>
+            </a>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </nav>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Launch style links",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Launch collection" }
+  ],
+  "presets": [{ "name": "Launch style links" }]
+}
+{% endschema %}

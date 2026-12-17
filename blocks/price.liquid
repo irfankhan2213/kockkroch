@@ -38,6 +38,10 @@
   endcapture
 %}
 
+{% capture unpriced_style %}{% render 'launch-price-guard', item: product_resource %}{% endcapture %}
+{% if unpriced_style != blank %}
+  <span class="launch-availability" {{ block.shopify_attributes }}>Price on request</span>
+{% else %}
 <product-price
   class="text-block {{ text_block_classes }} text-{{ block_settings.alignment }} {{ block_settings.type_preset | default: 'paragraph' }} spacing-style"
   data-block-id="{{ block.id }}"
@@ -91,6 +95,7 @@
 </product-price>
 
 {% render 'payment-terms-styles' %}
+{% endif %}
 
 {% schema %}
 {

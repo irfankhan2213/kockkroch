@@ -1,0 +1,45 @@
+{%- doc -%}
+  Shared Shop disclosure and menu drawer. An empty capture leaves Shopify's
+  normal menu link untouched.
+  @param {string} placement - desktop, mobile, footer, related or search
+{%- enddoc -%}
+{%- liquid
+  assign drop = settings.launch_nav_collection | default: collections['launch-drop']
+  assign contents = drop.products
+-%}
+{%- capture items -%}
+  {%- for piece in contents limit: 4 -%}
+    {%- liquid
+      assign title = piece.title
+      assign style = title | split: ' ' | first | downcase
+      assign photo = piece.featured_image
+      assign url = piece.url
+      assign code = title | split: ' ' | first
+      assign url = url | strip
+      if code.size == 4 and code contains 'K00'
+        assign title = title | remove_first: code | strip
+      else
+        assign code = ''
+      endif
+    -%}
+    {%- if url != blank -%}
+      <li>
+        <a href="{{ url | escape }}"{% if url == product.url or template.suffix == style %} aria-current="page"{% endif %}>
+          {%- if photo and placement != 'footer' -%}
+            {{ photo | image_url: width: 300 | image_tag: widths: '96, 150, 200, 300', sizes: '(min-width: 1000px) 94px, 64px', loading: 'lazy', alt: '' }}
+          {%- endif -%}
+          <span>
+            {% if code != blank %}<small>{{ code | escape }}</small>{% endif %}
+            {{ title | escape }}
+          </span>
+          <span class="launch-menu__arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if items != blank -%}
+  <ul class="launch-menu launch-menu--{{ placement }}{% if placement == 'mobile' %} menu-drawer__animated-element{% endif %}" role="list">
+    {{- items -}}
+  </ul>
+{%- endif -%}

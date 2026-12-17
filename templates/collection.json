@@ -1,46 +1,6 @@
 {
   "sections": {
-    "banner": {
-      "type": "k13-hero",
-      "settings": {
-        "line1": "DROP",
-        "line2": "013",
-        "line3": "ALL",
-        "line4": "PIECES.",
-        "primary_text": "EXPLORE DROP 013 →",
-        "primary_link": "#k13-newin",
-        "secondary_text": "COMMUNITY LOOKBOOK",
-        "secondary_link": "#k13-wild"
-      }
-    },
-    "grid": {
-      "type": "k13-newin",
-      "settings": {
-        "eyebrow": "ALL SILHOUETTES",
-        "title": "CATALOG 2026",
-        "link_text": "",
-        "link": ""
-      }
-    },
-    "trust": {
-      "type": "k13-trust",
-      "blocks": {
-        "perk_1": { "type": "perk", "settings": { "icon": "dispatch", "title": "FAST DISPATCH", "sub": "Ships in 24–48 hrs" } },
-        "perk_2": { "type": "perk", "settings": { "icon": "exchange", "title": "EASY EXCHANGE", "sub": "15-day size exchange" } },
-        "perk_3": { "type": "perk", "settings": { "icon": "fit", "title": "HEAVYWEIGHT COTTON", "sub": "180–240 GSM dense cotton" } },
-        "perk_4": { "type": "perk", "settings": { "icon": "secure", "title": "SECURE CHECKOUT", "sub": "UPI, cards & COD" } }
-      },
-      "block_order": ["perk_1", "perk_2", "perk_3", "perk_4"]
-    },
-    "footer": {
-      "type": "k13-footer",
-      "settings": {}
-    }
+    "main": { "type": "launch-collection", "settings": {} }
   },
-  "order": [
-    "banner",
-    "grid",
-    "trust",
-    "footer"
-  ]
+  "order": ["main"]
 }

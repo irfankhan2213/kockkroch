@@ -39,9 +39,17 @@
     --font-family: var(--font-body--family);
     --font-style: var(--font-body--style);
     --font-weight: 600;
+    {% if settings.launch_wordmark != blank %}
+      --launch-wordmark-height: {{ settings.logo_height }}px;
+      --launch-wordmark-height-mobile: {{ settings.logo_height_mobile }}px;
+    {% endif %}
   "
   {{ block.shopify_attributes }}
 >
+  {% if settings.launch_wordmark != blank %}
+    {% assign wordmark_alt = settings.launch_wordmark.alt | default: alt_text_fallback %}
+    {% render 'launch-wordmark', wordmark: settings.launch_wordmark, label: wordmark_alt, placement: 'header' %}
+  {% else %}
   {% liquid
     assign logo_width = settings.logo_height | times: settings.logo.aspect_ratio | ceil
     assign logo_width_mobile = settings.logo_height_mobile | times: settings.logo.aspect_ratio | ceil
@@ -79,6 +87,7 @@
         style: inverse_logo_style
       %}
     </span>
+  {% endif %}
   {% endif %}
 </a>
 

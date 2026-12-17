@@ -1,0 +1,84 @@
+<div class="launch-footer">
+  <div class="launch-shell launch-footer__inner">
+    <div class="launch-footer__top">
+      <span class="launch-kicker">Survive anywhere.</span>
+      <a href="#PageTop">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+    <nav class="launch-footer__links" aria-label="Shop pieces">
+      <strong>Shop</strong>
+      {% assign catalogue = settings.launch_nav_collection | default: collections['launch-drop'] %}
+      {% if catalogue.products_count > 0 %}
+        <a href="{{ catalogue.url }}">All pieces</a>
+      {% else %}
+        <a href="{{ routes.root_url }}#LaunchCollection">All pieces</a>
+      {% endif %}
+      {% render 'launch-menu', placement: 'footer' %}
+    </nav>
+    <nav class="launch-footer__links" aria-label="Explore KOCK KROCH">
+      <strong>Explore</strong>
+      {% if section.settings.menu.handle == 'launch-studio-nav' %}
+        {% for item in section.settings.menu.links offset: 1 limit: 3 %}
+          <a href="{{ item.url | escape }}">{{ item.title | escape }}</a>
+        {% endfor %}
+      {% else %}
+        <a href="{{ routes.root_url }}#Lookbook">Lookbook</a>
+        <a href="{{ routes.root_url }}#FitGuide">Fit guide</a>
+        {% if pages.about %}<a href="{{ pages.about.url }}">Our story</a>{% endif %}
+      {% endif %}
+      <a href="{{ routes.root_url }}#KockInstagramReels">Reels</a>
+    </nav>
+    <nav class="launch-footer__links" aria-label="Customer care">
+      <strong>Help</strong>
+      {% if pages.contact %}<a href="{{ pages.contact.url }}">Contact us</a>{% endif %}
+      {% if shop.shipping_policy.body != blank %}<a href="{{ shop.shipping_policy.url }}">Shipping</a>{% endif %}
+      {% if shop.refund_policy.body != blank %}<a href="{{ shop.refund_policy.url }}">Returns</a>{% endif %}
+      {% if pages.contact and shop.shipping_policy.body == blank or pages.contact and shop.refund_policy.body == blank %}
+        <a href="{{ pages.contact.url }}?topic=shipping#Message">Shipping &amp; returns</a>
+      {% endif %}
+      {% if shop.terms_of_service.body != blank %}
+        <a href="{{ shop.terms_of_service.url }}">{{ shop.terms_of_service.title | escape }}</a>
+      {% else %}
+        <a href="#terms" data-launch-terms-open aria-haspopup="dialog">Terms &amp; Conditions</a>
+      {% endif %}
+      <a href="{{ routes.search_url }}">Search</a>
+    </nav>
+    <nav class="launch-footer__links" aria-label="Social links">
+      <strong>Follow</strong>
+      <a class="launch-footer__social" href="https://www.instagram.com/kockkroch/" target="_blank" rel="noopener">
+        @kockkroch <span aria-hidden="true">↗</span>
+      </a>
+    </nav>
+    <a class="launch-footer__brand" href="{{ routes.root_url }}" aria-label="KOCK KROCH home">
+      {% if settings.launch_wordmark != blank %}
+        {% render 'launch-wordmark', wordmark: settings.launch_wordmark, label: 'KOCK KROCH', placement: 'footer' %}
+      {% else %}
+        KOCK KROCH
+      {% endif %}
+    </a>
+    <div class="launch-footer__copyright">
+      <span>© {{ 'now' | date: '%Y' }} KOCK KROCH</span>
+      {% unless shop.terms_of_service.body != blank %}
+        <a href="#terms" data-launch-terms-open aria-haspopup="dialog">Terms &amp; Conditions</a>
+      {% endunless %}
+      {% for policy in shop.policies %}
+        {% unless policy.url == shop.shipping_policy.url or policy.url == shop.refund_policy.url or policy.body == blank %}
+          <a href="{{ policy.url }}">{{ policy.title | escape }}</a>
+        {% endunless %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% unless shop.terms_of_service.body != blank %}
+  {% render 'launch-terms' %}
+{% endunless %}
+
+{% schema %}
+{
+  "name": "Launch footer",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Footer navigation" }
+  ],
+  "presets": [{ "name": "Launch footer" }]
+}
+{% endschema %}

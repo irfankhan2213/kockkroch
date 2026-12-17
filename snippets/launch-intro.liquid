@@ -1,0 +1,51 @@
+{% doc %}
+  Fast pre-hero editorial curtain that preloads page assets and triggers hero motion on exit.
+{% enddoc %}
+<div class="launch-intro" data-launch-intro aria-hidden="true">
+  <div class="launch-intro__inner">
+    <span class="launch-intro__kicker">
+      <span class="launch-intro__dot"></span>
+      Drop 01
+    </span>
+    <div class="launch-intro__mark">
+      <svg xmlns="http://www.w3.org/2000/svg" class="launch-intro__svg" viewBox="0 0 3230 612" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1054,7L1053,11L1136,282L1037,607L1186,607L1238,393L1241,607L1376,608L1378,8L1241,8L1238,200L1179,8Z M2917,4L2917,606L3049,606L3054,602L3054,319L3057,316L3089,316L3093,321L3093,604L3227,605L3228,5L3092,6L3093,239L3087,245L3058,245L3054,242L3054,6Z M1885,5L1884,603L1888,606L2021,604L2022,319L2025,316L2033,316L2054,324L2060,330L2065,343L2065,535L2074,584L2082,602L2089,607L2219,606L2208,585L2200,547L2195,450L2197,368L2192,340L2183,321L2165,301L2147,289L2118,278L2119,275L2133,271L2167,251L2187,227L2195,207L2197,99L2195,84L2187,63L2179,51L2153,29L2135,20L2097,8L2053,4Z M2026,82L2042,83L2059,94L2065,108L2064,222L2051,239L2026,245L2022,241L2022,85Z M1520,5L1520,604L1652,606L1656,603L1658,398L1665,414L1710,603L1714,606L1858,606L1860,600L1760,281L1844,5L1721,4L1716,7L1666,177L1659,192L1656,190L1656,6Z M1,5L0,603L4,606L135,604L135,400L139,395L190,603L195,606L338,606L339,596L240,280L324,5L197,6L145,181L138,195L135,190L136,6Z M2705,1L2664,9L2623,29L2606,45L2595,64L2588,84L2584,113L2585,517L2592,544L2606,568L2634,590L2652,598L2688,607L2723,611L2767,610L2805,602L2842,586L2872,561L2882,545L2887,522L2887,366L2763,365L2761,518L2749,527L2736,527L2724,520L2722,93L2725,87L2734,82L2754,83L2761,90L2763,214L2884,215L2887,213L2886,84L2874,50L2859,32L2835,16L2815,8L2780,1Z M2371,0L2324,8L2302,16L2280,29L2256,55L2243,88L2241,514L2246,538L2255,558L2274,579L2308,598L2343,607L2412,611L2469,602L2501,589L2517,579L2535,562L2550,537L2555,510L2555,106L2550,76L2541,56L2525,36L2505,21L2456,4L2427,0Z M2391,82L2410,83L2421,96L2421,511L2416,522L2405,527L2383,524L2375,512L2375,94L2384,84Z M825,1L773,13L742,30L718,57L706,89L705,522L713,548L727,569L742,582L765,595L789,603L830,610L889,610L925,602L962,586L984,570L1002,546L1007,526L1007,366L885,364L882,367L881,518L870,527L856,527L843,518L843,90L851,83L871,82L876,84L882,93L884,214L1003,215L1007,213L1006,81L998,57L987,40L973,27L949,13L919,4L891,0Z M492,0L444,8L407,24L378,52L366,77L361,107L361,511L371,550L383,568L404,586L428,598L457,606L498,611L536,611L589,602L626,586L656,560L672,527L674,100L667,69L659,53L645,36L626,22L606,12L577,4L547,0Z M511,82L531,83L541,95L541,512L537,521L526,527L504,524L495,511L495,98L498,90Z"/></svg>
+    </div>
+    <span class="launch-intro__bar"></span>
+  </div>
+</div>
+<script>
+  (() => {
+    const el = document.currentScript?.previousElementSibling;
+    if (!el) return;
+    const nav = performance.getEntriesByType?.('navigation')?.[0];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || nav?.type === 'back_forward') {
+      el.remove();
+      return;
+    }
+    const doc = document.documentElement;
+    doc.classList.add('launch-intro-active');
+    const start = performance.now();
+    let done = false;
+    let waitTimer;
+    let capTimer;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(waitTimer);
+      clearTimeout(capTimer);
+      el.dataset.state = 'exit';
+      setTimeout(() => {
+        doc.classList.remove('launch-intro-active');
+        window.dispatchEvent(new CustomEvent('launch:intro-done'));
+        el.remove();
+      }, 280);
+    };
+    const scheduleExit = () => {
+      const remaining = Math.max(0, 720 - (performance.now() - start));
+      waitTimer = setTimeout(finish, remaining);
+    };
+    if (document.readyState === 'complete') scheduleExit();
+    else addEventListener('load', scheduleExit, { once: true });
+    capTimer = setTimeout(finish, 1250);
+  })();
+</script>

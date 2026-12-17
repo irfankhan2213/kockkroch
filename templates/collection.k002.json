@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "launch-selected",
+      "settings": {
+        "product": "k002-relaxed-hoodie"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,70 @@
+.kk-looks { background: var(--launch-ink); overflow: hidden; }
+.kk-looks .launch-shell { color: var(--launch-bone); padding-block: clamp(40px, 5.3vw, 88px) clamp(32px, 4.5vw, 68px); }
+.kk-looks header { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: clamp(21px, 2.4vw, 42px); }
+.kk-looks h2, .kk-fit h2 {
+  color: inherit;
+  font-size: clamp(2.45rem, 5.35vw, 5.65rem);
+  font-weight: 710;
+  letter-spacing: -.067em;
+  line-height: .96;
+  margin: 0;
+  text-transform: uppercase;
+}
+.kk-looks .launch-kicker { display: flex; align-items: center; gap: 12px; color: inherit; margin-bottom: .4em; }
+.kk-looks .launch-kicker span { color: #ff5c47; }
+.kk-looks ul { list-style: none; display: flex; align-items: start; gap: clamp(9px,1.3vw,22px); padding: 0; margin: 0; }
+.kk-looks li { flex: 1 0 0; min-width: 0; }
+.kk-looks li :is(a,figure) { display: block; color: inherit; margin: 0; text-decoration: none; }
+.kk-looks li img { width: 100%; aspect-ratio: 4/5; height: auto; object-fit: cover; object-position: center top; background: #242423; }
+.kk-looks__caption { display: flex; gap: .75em; align-items: center; padding-top: 16px; font-size: clamp(.96rem,1.3vw,1.33rem); font-weight: 530; letter-spacing: -.03em; }
+.kk-looks__caption small { font-size: .66rem; letter-spacing: .12em; font-weight: 510; color: #c6c6c2; }
+.kk-looks__caption span { margin-left: auto; }
+.kk-looks a:hover .kk-looks__caption { text-decoration: underline; text-underline-offset: .23em; }
+.kk-looks a:hover .kk-looks__caption span { color: #ff5c47; }
+@media (750px <= width < 1000px) {
+  .kk-looks ul { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 28px 20px; }
+}
+@media (max-width: 749px) {
+  .kk-looks header { align-items: start; flex-direction: column-reverse; gap: 8px; }
+  .kk-looks .launch-kicker { font-size: .63rem; }
+  .kk-looks ul {
+    --edge: var(--launch-gutter);
+    margin-inline: calc(-1 * var(--edge));
+    padding: 5px var(--edge) 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    scrollbar-width: thin;
+    scrollbar-color: #aaa #333;
+    gap: 14px;
+  }
+  .kk-looks li { flex: 0 0 min(82%, 370px); scroll-snap-align: start; }
+  .kk-looks__caption { padding-top: 13px; flex-wrap: wrap; gap: 8px; }
+}
+
+.kk-fit { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(30px,6vw,100px); padding-block: clamp(42px,6.5vw,110px); }
+.kk-fit img { width: 100%; height: 100%; max-height: 800px; aspect-ratio: 1.18; object-fit: cover; object-position: 50% 48%; }
+.kk-fit__body { align-self: center; max-width: 600px; }
+.kk-fit__body:only-child { grid-column: 1 / -1; justify-self: center; }
+.kk-fit__body .launch-kicker { margin-bottom: 12px; }
+.kk-fit h2 { margin: 0 0 clamp(24px,3vw,46px); font-size: clamp(2.12rem,4.3vw,4.8rem); }
+.kk-fit__row { border-top: 1px solid var(--launch-line); padding: 20px 0 12px; }
+.kk-fit__row h3 { margin: 0; line-height: 1; font-weight: 640; font-size: clamp(1.27rem,1.9vw,1.9rem); letter-spacing: -.044em; }
+.kk-fit__row p { color: var(--launch-muted); line-height: 1.48; max-width: 46ch; margin: 10px 0 3px; font-size: clamp(.92rem,1.2vw,1rem); }
+.kk-fit__row a { display: inline-flex; gap: .65em; align-items: center; min-height: 44px; color: inherit; font-size: .8rem; font-weight: 590; text-underline-offset: .3em; text-decoration: underline; }
+.kk-fit__row a + a { margin-inline-start: 16px; }
+.kk-fit__row a span { font-size: 1rem; }
+.kk-fit__row a:hover span { color: var(--launch-red); }
+details.kk-fit__row { padding-block: 0; border-bottom: 1px solid var(--launch-line); }
+.kk-fit__row summary { font-size: .935rem; line-height: 1.3; font-weight: 560; padding: 16px 0; display: flex; gap: 12px; justify-content: space-between; align-items: center; cursor: pointer; }
+.kk-fit__row summary::-webkit-details-marker { display: none; }
+.kk-fit__row summary::after { content: '+'; font-size: 1.18rem; }
+.kk-fit__row[open] summary::after { content: '−'; }
+.kk-fit__row[open] p { margin-top: 0; }
+@media (max-width: 749px) {
+  .kk-fit { grid-template-columns: minmax(0,1fr); gap: 28px; }
+  .kk-fit img { height: auto; aspect-ratio: 1.98; }
+  .kk-fit__body { max-width: none; }
+  .kk-fit__row a { font-size: .76rem; }
+  .kk-fit__row a + a { margin-inline-start: 10px; }
+}

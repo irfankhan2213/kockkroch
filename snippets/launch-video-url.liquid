@@ -1,0 +1,9 @@
+{%- doc -%}
+  Keep Shopify-hosted video range requests on the video CDN.
+  @param {string} url - A URL from a Shopify video source.
+{%- enddoc -%}
+{%- if url contains '/cdn/shop/videos/' -%}
+  {{- url | split: '/cdn/shop/videos/' | last | prepend: 'https://cdn.shopify.com/videos/' | escape -}}
+{%- else -%}
+  {{- url | escape -}}
+{%- endif -%}

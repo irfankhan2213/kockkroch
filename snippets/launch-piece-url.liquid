@@ -1,0 +1,15 @@
+{% doc %}
+  Match an editorial link by style code, independent of a collection's sort order.
+  @param {string} code - Launch style, e.g. K001
+{% enddoc %}
+{%- liquid
+  assign style_code = code | upcase
+  assign series = settings.launch_nav_collection | default: collections['launch-drop']
+  for garment in series.products
+    assign key = garment.title | split: ' ' | first | upcase
+    if key == style_code
+      echo garment.url
+      break
+    endif
+  endfor
+-%}

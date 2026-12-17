@@ -1,0 +1,115 @@
+{%- doc -%}
+  Story shared by the merchant’s existing About page and the dedicated Our Story template.
+  @param {image} [artwork] - Optional close-up of the printed emblem.
+{%- enddoc -%}
+{%- liquid
+  assign emblem = artwork | default: images['kock-kroch-studio-k003-detail.webp']
+  assign drop = collections['launch-drop']
+  assign shop_url = routes.root_url | append: '#LaunchCollection'
+  if drop.products != blank
+    assign shop_url = drop.url
+  endif
+-%}
+<article class="kk-story">
+  <header class="kk-story__lead">
+    <div class="launch-shell kk-story__composition">
+      <div class="kk-story__title">
+        <p class="launch-kicker">KOCK KROCH</p>
+        <h1>Our story</h1>
+        <p>The insect behind the name.</p>
+      </div>
+      {% if emblem %}
+        {{ emblem | image_url: width: 1200 | image_tag: class: 'kk-story__emblem', loading: 'eager', fetchpriority: 'high', widths: '380, 520, 640, 800, 960, 1200', sizes: '(min-width: 750px) 47vw, 100vw', alt: 'The KOCK KROCH robotic insect printed on the back of the K003 hoodie' }}
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="launch-shell kk-story__chapter">
+    <h2>Don’t fit in.<br>Build your own identity.</h2>
+    <div>
+      <p>The cockroach caught our attention because it survives under pressure. It adapts. It keeps moving. We wanted to wear that idea.</p>
+      <p>We drew the insect again, this time as a machine. Look for its outline in the red accents on the K002 hoodie and in the tonal print across the back of K003.</p>
+      <p>KOCK KROCH is registered in the name of a young woman studying data science. The connection between code and clothing runs through the graphics, from sharp geometric lines to the way we break a shape into parts.</p>
+    </div>
+  </div>
+
+  {% render 'launch-values' %}
+
+  <footer class="launch-shell kk-story__chapter kk-story__end">
+    <h2>Survive anywhere.</h2>
+    <div>
+      <p>Question the normal. Create your own rules. Keep moving forward.</p>
+      <a href="{{ shop_url }}" class="launch-button">Shop the Drop <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+</article>
+{% stylesheet %}
+  .kk-story { background: var(--launch-bone); }
+  .kk-story__lead { background: #101010; overflow: hidden; }
+  .kk-story__composition {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    color: white;
+    min-height: clamp(365px, 38vw, 610px);
+    position: relative;
+    isolation: isolate;
+  }
+  .kk-story__title { padding-block: clamp(55px, 7vw, 118px); }
+  .kk-story__title .launch-kicker { color: inherit; margin-bottom: 22px; }
+  .kk-story__title .launch-kicker::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #ef4939;
+    margin-right: 10px;
+    vertical-align: .07em;
+  }
+  .kk-story__title h1, .kk-story__chapter h2 {
+    margin: 0;
+    font-weight: 710;
+    line-height: .94;
+    letter-spacing: -.065em;
+    color: inherit;
+    text-wrap: balance;
+  }
+  .kk-story__title h1 { font-size: clamp(3.25rem, 9.4vw, 10rem); text-transform: uppercase; }
+  .kk-story__title p:last-child { margin: 22px 0 0; font-size: clamp(1rem, 1.6vw, 1.5rem); }
+  .kk-story__emblem {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 auto;
+    width: 49%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 45%;
+    mask-image: linear-gradient(to right, transparent, black 23%, black 87%, transparent);
+  }
+  .kk-story__chapter {
+    display: grid;
+    grid-template-columns: .95fr 1fr;
+    padding-block: clamp(48px, 7vw, 112px);
+    gap: clamp(24px, 6.4vw, 110px);
+  }
+  .kk-story__chapter h2 { font-size: clamp(2.8rem, 5.2vw, 5.75rem); max-width: 13ch; }
+  .kk-story__chapter p { max-width: 56ch; margin: 0 0 1.05em; font-size: clamp(1rem, 1.32vw, 1.2rem); line-height: 1.56; }
+  .kk-story__chapter p:last-child { margin-bottom: 0; }
+  .kk-story__end { border-top: 1px solid var(--launch-line); align-items: center; }
+  .kk-story__end p { max-width: 35ch; }
+  @media (max-width: 749px) {
+    .kk-story__composition { grid-template-columns: 1fr; min-height: 0; }
+    .kk-story__title { padding-block: 42px 18px; }
+    .kk-story__title h1 { font-size: 15vw; }
+    .kk-story__title p:last-child { margin-top: 14px; }
+    .kk-story__emblem {
+      position: relative;
+      width: calc(100% + 2 * var(--launch-gutter));
+      margin-inline: calc(-1 * var(--launch-gutter));
+      height: min(86vw, 450px);
+      max-width: none;
+      mask-image: linear-gradient(to bottom, transparent, black 12%);
+    }
+    .kk-story__chapter { grid-template-columns: 1fr; }
+  }
+{% endstylesheet %}
