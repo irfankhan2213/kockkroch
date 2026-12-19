@@ -11,9 +11,21 @@ class StudioFilm extends HTMLElement {
     this.controller = new AbortController();
     const { signal } = this.controller;
     let timer;
-    const fallback = video.dataset.fallback ||
-      (video.canPlayType('application/vnd.apple.mpegurl') ? video.dataset.stream : '');
-    let triedFallback = false;
+    let retryTimer;
+    const original = video.querySelector('source[type="video/mp4"]')?.src;
+    const smaller = video.dataset.fallback;
+    const adaptive = video.canPlayType('application/vnd.apple.mpegurl') && video.dataset.stream;
+    const connection = navigator.connection;
+    const compact = smaller && (connection?.saveData || /^(slow-)?[23]g$/.test(connection?.effectiveType || '') ||
+      (video.clientWidth > 0 && video.clientWidth * (window.devicePixelRatio || 1) <= 404));
+    const sources = [...new Set([compact && smaller, original, smaller, adaptive].filter(Boolean))];
+    let sourceIndex = 0;
+    let failed = false;
+    const prepare = () => {
+      if (video.preload !== 'none' || video.getAttribute('src') || video.readyState >= 2) return;
+      if (compact) video.src = smaller;
+      video.preload = connection?.saveData ? 'metadata' : 'auto';
+    };
     let attempt = 0;
     let requested = false;
     const cover = () => { this.dataset.cover = ''; };
@@ -23,6 +35,7 @@ class StudioFilm extends HTMLElement {
 
     const clear = () => {
       clearTimeout(timer);
+      clearTimeout(retryTimer);
       status.textContent = '';
     };
     const stop = () => {
@@ -38,12 +51,12 @@ class StudioFilm extends HTMLElement {
     const fail = () => {
       if (!requested) return;
       clear();
-      if (!triedFallback && fallback && video.currentSrc !== fallback) {
-        triedFallback = true;
-        video.src = fallback;
+      if (!video.currentTime && sourceIndex + 1 < sources.length) {
+        video.src = sources[++sourceIndex];
         play();
         return;
       }
+      failed = true;
       stop();
       if (direct) direct.hidden = false;
       status.textContent = 'Unable to play inline.';
@@ -52,10 +65,23 @@ class StudioFilm extends HTMLElement {
       if (!requested) return;
       clear();
       status.textContent = 'Loading film…';
-      timer = setTimeout(fail, 8000);
+      timer = setTimeout(() => {
+        if (requested && direct) direct.hidden = false;
+      }, 7000);
+      retryTimer = setTimeout(() => {
+        if (!requested || video.currentTime > 0 || video.readyState >= 2) return;
+        if (sourceIndex + 1 < sources.length) fail();
+        else if (direct) direct.hidden = false;
+      }, 20000);
     };
-    const play = () => {
+    const play = (fromButton = false) => {
       const current = ++attempt;
+      if (fromButton && (failed || video.error)) {
+        failed = false;
+        sourceIndex = 0;
+        if (sources.length) video.src = sources[0];
+        else video.load();
+      } else prepare();
       requested = true;
       if (direct) direct.hidden = true;
       button.hidden = true;
@@ -77,22 +103,33 @@ class StudioFilm extends HTMLElement {
     button.hidden = false;
     video.controls = false;
     button.addEventListener('click', (event) => {
-      play();
+      play(true);
       if (event.isTrusted) video.focus({ preventScroll: true });
     }, { signal });
-    video.addEventListener('play', () => { requested = true; }, { signal });
+    video.addEventListener('play', () => {
+      if (video.paused) return;
+      requested = true;
+      if (this.hasAttribute('data-cover')) waiting();
+    }, { signal });
     video.addEventListener('playing', () => {
       if (!requested || video.paused) return;
       clear();
       if (direct) direct.hidden = true;
-      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal);
-      else reveal();
+      reveal();
+      if (this.hasAttribute('data-cover')) video.requestVideoFrameCallback?.(reveal);
     }, { signal });
     video.addEventListener('timeupdate', () => {
-      if (this.hasAttribute('data-cover') && video.currentTime > 0) reveal();
+      if (!requested || video.paused || video.currentTime <= 0 || video.readyState < 2) return;
+      if (this.hasAttribute('data-cover')) reveal();
+      if (status.textContent) {
+        clear();
+        if (direct) direct.hidden = true;
+      }
     }, { signal });
     video.addEventListener('waiting', waiting, { signal });
-    video.addEventListener('error', fail, { signal });
+    video.addEventListener('error', () => {
+      if (video.error) fail();
+    }, { signal });
     video.addEventListener('pause', () => {
       if (!video.paused || video.error || !requested || video.ended) return;
       if (this.hasAttribute('data-cover')) stop();
@@ -104,14 +141,17 @@ class StudioFilm extends HTMLElement {
       if (restoreFocus) button.focus({ preventScroll: true });
     }, { signal });
     this.closest('slideshow-component')?.addEventListener('slideshow:select', (event) => {
-      if (!event.detail.slide?.contains(this)) stop();
+      if (event.detail.slide?.contains(this)) {
+        if (!connection?.saveData) prepare();
+      } else stop();
     }, { signal });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) stop();
     }, { signal });
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) stop();
-    });
+      else if (!connection?.saveData && entry.intersectionRatio > .45) prepare();
+    }, { threshold: [0, .45] });
     observer.observe(this);
     signal.addEventListener('abort', () => {
       observer.disconnect();

@@ -20,7 +20,7 @@
     render 'launch-video-url', url: hd.url
   endcapture
   capture small_url
-    render 'launch-video-url', url: fallback.url
+    render 'launch-video-url', url: fallback.url, compact: true
   endcapture
 -%}
 <studio-film class="studio-film{% if film.aspect_ratio > 1 %} studio-film--wide{% endif %}">
@@ -34,7 +34,7 @@
     aria-label="{{ label | escape }}"
     poster="{{ film.preview_image | image_url: width: 1280 }}"
     {% if hls and hd %}data-stream="{{ stream_url }}"{% endif %}
-    {% if fallback and fallback.url != hd.url %}data-fallback="{{ small_url }}"{% endif %}
+    {% if small_url != blank and small_url != mp4_url %}data-fallback="{{ small_url }}"{% endif %}
   >
     {% if hd %}
       <source src="{{ mp4_url }}" type="video/mp4">

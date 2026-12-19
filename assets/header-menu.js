@@ -28,6 +28,7 @@ class HeaderMenu extends Component {
 
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   #hoverDispatchTimer;
+  #launchHoverAt = -Infinity;
 
   connectedCallback() {
     super.connectedCallback();
@@ -89,6 +90,9 @@ class HeaderMenu extends Component {
     if (!item) return;
 
     const isExpanded = button.getAttribute('aria-expanded') === 'true';
+    const justOpened = event.detail > 0 && performance.now() - this.#launchHoverAt < 500;
+    this.#launchHoverAt = -Infinity;
+    if (isExpanded && justOpened && button.closest('.launch-menu-trigger')) return;
     if (isExpanded) {
       // Close whatever is currently active. In the overflow panel the initially
       // selected item is tracked as `activeOverflowItem` while the More trigger is
@@ -285,6 +289,8 @@ class HeaderMenu extends Component {
       if (previousOverflowSubmenu) previousOverflowSubmenu.inert = true;
     }
 
+    this.#launchHoverAt = event.type === 'pointerenter' && listItem?.classList.contains('launch-menu-trigger')
+      ? performance.now() : -Infinity;
     this.#state.activeItem = item;
     this.#state.activeOverflowItem = overflowItem;
     this.ariaExpanded = 'true';

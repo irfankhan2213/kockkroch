@@ -108,9 +108,9 @@
             muted
             preload="none"
             data-desktop="{% render 'launch-video-url', url: desktop_video.url %}"
-            data-desktop-small="{% render 'launch-video-url', url: desktop_small.url %}"
+            data-desktop-small="{% render 'launch-video-url', url: desktop_small.url, compact: true %}"
             data-mobile="{% render 'launch-video-url', url: mobile_video.url %}"
-            data-mobile-small="{% render 'launch-video-url', url: mobile_small.url %}"
+            data-mobile-small="{% render 'launch-video-url', url: mobile_small.url, compact: true %}"
             {% if poster != blank %}data-desktop-poster="{{ poster | image_url: width: 1200 }}"{% endif %}
             {% if mobile_poster != blank %}data-mobile-poster="{{ mobile_poster | image_url: width: 720 }}"{% endif %}
           ></video>

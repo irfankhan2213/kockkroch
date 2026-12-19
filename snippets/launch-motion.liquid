@@ -31,10 +31,10 @@
   <div class="launch-motion__stage" aria-hidden="true">
     <video class="launch-motion__walk" muted playsinline crossorigin="anonymous" preload="none" tabindex="-1"
       data-hd="{% render 'launch-video-url', url: walk_hd.url %}"
-      data-sd="{% render 'launch-video-url', url: walk_sd.url %}"></video>
+      data-sd="{% render 'launch-video-url', url: walk_sd.url, compact: true %}"></video>
     <video class="launch-motion__pose" muted loop playsinline crossorigin="anonymous" preload="none" tabindex="-1"
       data-hd="{% render 'launch-video-url', url: pose_hd.url %}"
-      data-sd="{% render 'launch-video-url', url: pose_sd.url %}"></video>
+      data-sd="{% render 'launch-video-url', url: pose_sd.url, compact: true %}"></video>
   </div>
   <button type="button" class="launch-motion__toggle" hidden aria-label="Pause model movement">
     <span aria-hidden="true">{{ 'icon-pause.svg' | inline_asset_content }}</span>

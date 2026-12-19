@@ -63,7 +63,7 @@ function connectFilm(component) {
   const fail = () => {
     if (!dialog.open) return;
     clearTimeout(timer);
-    if (fallback && video.getAttribute('src') !== fallback) {
+    if (fallback && !video.currentTime && video.getAttribute('src') !== fallback) {
       video.src = fallback;
       fallback = null;
       video.play().catch(() => {}); // Native controls permit manual retry on iOS.
@@ -75,10 +75,17 @@ function connectFilm(component) {
   video.addEventListener('error', fail, { signal });
   video.addEventListener('waiting', () => {
     clearTimeout(timer);
-    timer = setTimeout(fail, 8000);
+    timer = setTimeout(() => {
+      if (!dialog.open || video.paused || video.readyState >= 3) return;
+      if (direct) direct.hidden = false;
+      if (!video.currentTime && video.readyState < 2) fail();
+    }, 15000);
   }, { signal });
   for (const name of ['pause', 'playing']) {
-    video.addEventListener(name, () => clearTimeout(timer), { signal });
+    video.addEventListener(name, () => {
+      clearTimeout(timer);
+      if (name === 'playing' && direct) direct.hidden = true;
+    }, { signal });
   }
   button.addEventListener('click', (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -92,7 +99,11 @@ function connectFilm(component) {
     }
     const poster = portrait.matches ? video.dataset.mobilePoster : video.dataset.desktopPoster;
     if (poster) video.poster = poster;
-    if (video.getAttribute('src') !== source) video.src = source;
+    const connection = navigator.connection;
+    const limited = connection?.saveData || /^(slow-)?[23]g$/.test(connection?.effectiveType || '');
+    const preferred = limited && fallback ? fallback : source;
+    fallback = preferred === source ? fallback : source;
+    if (video.error || video.getAttribute('src') !== preferred) video.src = preferred;
     if (video.ended) video.currentTime = 0;
     dialog.showModal();
     syncTeaser();

@@ -1,0 +1,17 @@
+{%- doc -%}
+  Format merchandise and cart prices without changing the underlying amounts.
+  @param {number} amount - Price in Shopify subunits.
+  @param {boolean} [with_code] - Include the presentment currency code.
+{%- enddoc -%}
+{%- liquid
+  if cart.currency.iso_code == 'INR'
+    echo amount | money_without_trailing_zeros | replace: 'Rs. ', '₹'
+    if with_code
+      echo ' INR'
+    endif
+  elsif with_code
+    echo amount | money_with_currency
+  else
+    echo amount | money
+  endif
+-%}

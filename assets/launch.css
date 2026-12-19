@@ -113,7 +113,7 @@
   opacity: 1;
   pointer-events: auto;
 }
-.launch-menu-trigger .menu-list__disclosure-icon { width: 10px; }
+.launch-menu-trigger .menu-list__disclosure-icon { width: 10px; pointer-events: none; }
 .launch-menu-trigger .menu-list__submenu-inner { width: 100%; }
 .launch-menu {
   display: grid;
@@ -497,7 +497,7 @@ html:not(.launch-intro-active) .launch-intro { display: none; }
 @keyframes launch-still { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .launch-hero__stage--motion:has(.launch-motion:is(:not([data-phase]),[data-phase='waiting'])) .launch-hero__model {
-    animation: launch-still .2s 1.35s backwards;
+    animation: launch-still .2s 2.05s backwards;
   }
 }
 .launch-hero__intro {
@@ -927,7 +927,7 @@ html:has(.kk-terms-dialog[open]) { overflow: hidden; }
     inset-inline: var(--launch-gutter);
   }
   .launch-hero__stage:not(.launch-hero__stage--no-model) .launch-wordmark--hero {
-    --mark-width: clamp(74%, calc(115% - var(--model-height) * .43), 90%);
+    --mark-width: clamp(72%, calc(114.5% - var(--model-height) * .45), 90%);
   }
   .launch-motion { --mark: 49%; }
   .launch-motion__stage { top: var(--stage-top); height: var(--model-height); }

@@ -18,7 +18,12 @@
     const el = document.currentScript?.previousElementSibling;
     if (!el) return;
     const nav = performance.getEntriesByType?.('navigation')?.[0];
-    if (location.hash || window.Shopify?.designMode || matchMedia('(prefers-reduced-motion: reduce)').matches || nav?.type === 'back_forward') {
+    let shown = false;
+    try {
+      shown = sessionStorage.getItem('kk-intro') === 'seen';
+      sessionStorage.setItem('kk-intro', 'seen');
+    } catch {}
+    if (shown || location.hash || window.Shopify?.designMode || matchMedia('(prefers-reduced-motion: reduce)').matches || nav?.type === 'back_forward') {
       el.remove();
       return;
     }

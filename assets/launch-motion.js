@@ -26,7 +26,8 @@ class LaunchMotion extends HTMLElement {
     let drawRaf;
     let frameId;
     let rendering;
-    const rendition = stage.clientHeight * (devicePixelRatio || 1) <= 720 ? 'sd' : 'hd';
+    const reducedNetwork = /^(slow-)?[23]g$/.test(navigator.connection?.effectiveType || '');
+    const rendition = stage.clientHeight * (devicePixelRatio || 1) <= 720 || reducedNetwork ? 'sd' : 'hd';
 
     // WebGL alpha key removes the studio white backdrop directly into transparent RGBA so Safari, Android, and desktop never paint an opaque rectangle.
     const createKeyer = (video) => {
@@ -188,7 +189,6 @@ class LaunchMotion extends HTMLElement {
       }
       if (document.documentElement.classList.contains('launch-intro-active')) {
         load(active);
-        if (active === walk) load(pose);
         return;
       }
       if (outstanding === active || !active.paused) return;
@@ -201,6 +201,7 @@ class LaunchMotion extends HTMLElement {
         startTimer = setTimeout(() => {
           if (signal.aborted || video !== active || !['waiting', 'poster'].includes(this.dataset.phase)) return;
           // If the entrance is late, keep the aligned poster until the stance is ready.
+          if (!video.paused && video.readyState >= 2 && video.currentTime > 0) return;
           outstanding = null;
           video.pause();
           if (video === walk) {
@@ -209,11 +210,17 @@ class LaunchMotion extends HTMLElement {
             play();
             return;
           }
+          const compact = video.dataset.sd?.trim();
+          if (compact && video.getAttribute('src') !== compact && video.readyState < 2) {
+            video.src = compact;
+            play();
+            return;
+          }
           paused = true;
           this.dataset.phase = 'still';
           button.hidden = false;
           updateButton();
-        }, video === walk ? 1350 : 5400);
+        }, video === walk ? 2050 : 9500);
       }
       outstanding = video;
       video.play().catch((e) => {
