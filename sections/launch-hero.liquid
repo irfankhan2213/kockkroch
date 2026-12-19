@@ -36,7 +36,7 @@
     </div>
 
     {% if section.settings.model_image %}
-      <div class="launch-hero__model">
+      <div class="launch-hero__model"{% if has_motion %} style="--cutout: url(#StudioKey-{{ section.id }})"{% endif %}>
         {{ section.settings.model_image | image_url: width: section.settings.model_image.width | image_tag: widths: '160, 240, 320, 400, 480, 640, 800, 952', sizes: '(min-width: 1200px) 375px, (min-width: 750px) 25vw, 41vw', loading: 'eager', fetchpriority: 'high' }}
       </div>
     {% endif %}
@@ -47,7 +47,7 @@
 
     <div class="launch-hero__intro">
       <p class="launch-kicker">{{ section.settings.label | escape }}</p>
-      <p class="launch-hero__statement">{{ section.settings.statement | escape }}</p>
+      <p class="launch-hero__statement">{{ section.settings.statement | escape | replace: '3-thread', '3‑thread' | replace: '340 GSM', '340 GSM' }}</p>
     </div>
 
     <div class="launch-hero__copy">

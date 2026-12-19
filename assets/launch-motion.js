@@ -14,11 +14,9 @@ class LaunchMotion extends HTMLElement {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const saveData = navigator.connection?.saveData === true;
     const sessionKey = 'kk-entrance:' + walk.dataset.hd?.split('?')[0].split('/').slice(-2).join('/');
-    const isBackForward = performance.getEntriesByType?.('navigation')?.[0]?.type === 'back_forward';
-    let arrived = this.arrived || false;
-    if (isBackForward) {
-      try { arrived ||= sessionStorage.getItem(sessionKey) === 'seen'; } catch {}
-    }
+    // Returning from a product, a menu anchor or the cart should land on the stance.
+    let arrived = this.arrived || Boolean(location.hash && location.hash !== '#PageTop');
+    try { arrived ||= sessionStorage.getItem(sessionKey) === 'seen'; } catch {}
     let active = arrived ? pose : walk;
     let paused = false;
     let visible = false;
@@ -26,6 +24,8 @@ class LaunchMotion extends HTMLElement {
     let outstanding;
     let startTimer;
     let drawRaf;
+    let frameId;
+    let rendering;
     const rendition = stage.clientHeight * (devicePixelRatio || 1) <= 720 ? 'sd' : 'hd';
 
     // WebGL alpha key removes the studio white backdrop directly into transparent RGBA so Safari, Android, and desktop never paint an opaque rectangle.
@@ -65,10 +65,16 @@ class LaunchMotion extends HTMLElement {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.clearColor(0, 0, 0, 0);
+      canvas.addEventListener('webglcontextlost', () => {
+        keyers.delete(video);
+        if (video === active) delete this.dataset.keyed;
+        canvas.remove();
+      }, { once: true, signal });
       stage.appendChild(canvas);
       return {
         canvas,
         draw: () => {
+          if (gl.isContextLost()) return null;
           if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) return false;
           if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
             canvas.width = video.videoWidth;
@@ -95,26 +101,43 @@ class LaunchMotion extends HTMLElement {
       };
     };
     const keyers = new Map();
-    const walkKeyer = createKeyer(walk);
-    const poseKeyer = createKeyer(pose);
-    if (walkKeyer) keyers.set(walk, walkKeyer);
-    if (poseKeyer) keyers.set(pose, poseKeyer);
+    // Create a GPU context only for a video that has a decoded frame.
+    const attempted = new Set();
     const drawFrame = (video) => {
+      if (!attempted.has(video)) {
+        attempted.add(video);
+        try {
+          const keyer = createKeyer(video);
+          if (keyer) keyers.set(video, keyer);
+        } catch { /* The SVG key remains available without WebGL. */ }
+      }
       const k = keyers.get(video);
-      if (!k) return;
+      if (!k) {
+        delete this.dataset.keyed;
+        return;
+      }
       const ok = k.draw();
       if (ok === null) {
+        k.destroy();
         keyers.delete(video);
         delete this.dataset.keyed;
       } else if (ok) {
         this.dataset.keyed = 'webgl';
       }
     };
-    const pumpRender = () => {
+    const cancelRender = () => {
       cancelAnimationFrame(drawRaf);
-      if (signal.aborted || paused || document.hidden || !visible || dialog?.open) return;
+      if (frameId != null) rendering?.cancelVideoFrameCallback?.(frameId);
+      frameId = undefined;
+    };
+    const pumpRender = () => {
+      cancelRender();
+      if (signal.aborted || paused || document.hidden || !visible || dialog?.open || failed || active.paused) return;
       drawFrame(active);
-      if (!active.paused) drawRaf = requestAnimationFrame(pumpRender);
+      if (!keyers.has(active)) return;
+      rendering = active;
+      if (active.requestVideoFrameCallback) frameId = active.requestVideoFrameCallback(pumpRender);
+      else drawRaf = requestAnimationFrame(pumpRender);
     };
 
     const load = (video) => {
@@ -150,36 +173,47 @@ class LaunchMotion extends HTMLElement {
     };
     const play = () => {
       if (signal.aborted || failed || saveData || reduced.matches) {
+        cancelRender();
+        clearTimeout(startTimer);
         if (failed || saveData || reduced.matches) this.dataset.phase = 'still';
         button.hidden = true;
         active.pause();
         return;
       }
       if (paused || document.hidden || !visible || dialog?.open) {
+        cancelRender();
         clearTimeout(startTimer);
         active.pause();
         return;
       }
       if (document.documentElement.classList.contains('launch-intro-active')) {
-        load(walk);
-        load(pose);
+        load(active);
+        if (active === walk) load(pose);
         return;
       }
       if (outstanding === active || !active.paused) return;
       const video = active;
       load(video);
       // A stalled stream should leave an intentional still and a manual retry.
-      if (!this.dataset.phase || ['still', 'waiting'].includes(this.dataset.phase)) {
-        this.dataset.phase = 'waiting';
+      if (!this.dataset.phase || ['still', 'waiting', 'poster'].includes(this.dataset.phase)) {
+        this.dataset.phase = video === pose ? 'poster' : 'waiting';
         clearTimeout(startTimer);
         startTimer = setTimeout(() => {
-          if (signal.aborted || this.dataset.phase !== 'waiting') return;
-          paused = true;
+          if (signal.aborted || video !== active || !['waiting', 'poster'].includes(this.dataset.phase)) return;
+          // If the entrance is late, keep the aligned poster until the stance is ready.
+          outstanding = null;
           video.pause();
+          if (video === walk) {
+            active = pose;
+            this.dataset.phase = 'poster';
+            play();
+            return;
+          }
+          paused = true;
           this.dataset.phase = 'still';
           button.hidden = false;
           updateButton();
-        }, 3700);
+        }, video === walk ? 1350 : 5400);
       }
       outstanding = video;
       video.play().catch((e) => {
@@ -226,14 +260,17 @@ class LaunchMotion extends HTMLElement {
       video.addEventListener('playing', () => {
         if (active !== video || failed || paused || reduced.matches) return;
         clearTimeout(startTimer);
-        drawFrame(video);
         this.dataset.phase = video === walk ? 'walk' : 'pose';
+        if (video === pose) {
+          this.arrived = true;
+          try { sessionStorage.setItem(sessionKey, 'seen'); } catch {}
+        }
         button.hidden = false;
         updateButton();
         pumpRender();
       }, { signal });
       video.addEventListener('loadeddata', () => {
-        if (video === active) drawFrame(video);
+        if (video === active && !failed && !reduced.matches && visible) drawFrame(video);
       }, { signal });
       video.addEventListener('error', () => {
         if (signal.aborted) return;
@@ -266,7 +303,7 @@ class LaunchMotion extends HTMLElement {
     signal.addEventListener('abort', () => {
       clearTimeout(startTimer);
       cancelAnimationFrame(callback);
-      cancelAnimationFrame(drawRaf);
+      cancelRender();
       keyers.forEach((k) => k.destroy());
       keyers.clear();
       size.disconnect();

@@ -9,6 +9,9 @@
       <p>Tell us the style code and size you’re considering. We can help you compare fits.</p>
       <h2>Orders and returns</h2>
       <p>Include your order number if you have one.</p>
+      {% if shop.terms_of_service.body == blank and shop.shipping_policy.body == blank and shop.refund_policy.body == blank %}
+        <p><a href="#terms" data-launch-terms-open data-shipping-link aria-haspopup="dialog">Shipping &amp; returns</a></p>
+      {% endif %}
       {% if shop.shipping_policy.body != blank %}<a href="{{ shop.shipping_policy.url }}">Shipping policy</a>{% endif %}
       {% if shop.refund_policy.body != blank %}<a href="{{ shop.refund_policy.url }}">Returns policy</a>{% endif %}
     </div>
@@ -27,12 +30,14 @@
   if (message && !message.value.trim() && /^K00[1235]$/.test(piece)) {
     const size = parameters.get('size');
     const detail = /^(S|M|L|XL)$/.test(size) ? ' in size ' + size : '';
+    if (parameters.get('topic') === 'checkout') message.value = 'I need help checking out with ' + piece + detail + '. ';
     if (parameters.get('topic') === 'release') {
       message.value = 'Could you tell me when ' + piece + detail + ' will be available?';
     }
     if (parameters.get('topic') === 'fit') message.value = 'Could you share the measurements for ' + piece + detail + '?';
     if (parameters.get('topic') === 'shipping') message.value = 'I have a question about shipping or returns for ' + piece + '. ';
   } else if (message && !message.value.trim() && !piece) {
+    if (parameters.get('topic') === 'checkout') message.value = 'I need help checking out with the pieces in my cart. ';
     if (parameters.get('topic') === 'fit') message.value = 'Could you help me choose a size? ';
     if (parameters.get('topic') === 'shipping') message.value = 'I have a question about shipping or returns. ';
   }

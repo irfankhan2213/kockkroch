@@ -14,6 +14,7 @@ class StudioFilm extends HTMLElement {
     const fallback = video.dataset.fallback ||
       (video.canPlayType('application/vnd.apple.mpegurl') ? video.dataset.stream : '');
     let triedFallback = false;
+    let attempt = 0;
     let requested = false;
     const cover = () => { this.dataset.cover = ''; };
     const reveal = () => {
@@ -25,12 +26,13 @@ class StudioFilm extends HTMLElement {
       status.textContent = '';
     };
     const stop = () => {
+      ++attempt;
       requested = false;
       video.pause();
-      if (this.hasAttribute('data-cover')) {
-        button.hidden = false;
-        video.controls = false;
-      }
+      cover();
+      button.hidden = false;
+      video.controls = false;
+      if (direct) direct.hidden = true;
       clear();
     };
     const fail = () => {
@@ -43,9 +45,6 @@ class StudioFilm extends HTMLElement {
         return;
       }
       stop();
-      cover();
-      button.hidden = false;
-      video.controls = false;
       if (direct) direct.hidden = false;
       status.textContent = 'Unable to play inline.';
     };
@@ -56,15 +55,18 @@ class StudioFilm extends HTMLElement {
       timer = setTimeout(fail, 8000);
     };
     const play = () => {
+      const current = ++attempt;
       requested = true;
+      if (direct) direct.hidden = true;
       button.hidden = true;
       video.controls = true;
       waiting();
       video.play().catch((error) => {
-        if (!requested || error.name === 'AbortError') return;
+        if (!requested || current !== attempt || error.name === 'AbortError') return;
         if (error.name === 'NotAllowedError') {
           stop();
-          button.hidden = false;
+          if (direct) direct.hidden = false;
+          status.textContent = 'Open the film in your browser to play it.';
         } else {
           fail();
         }
@@ -80,6 +82,7 @@ class StudioFilm extends HTMLElement {
     }, { signal });
     video.addEventListener('play', () => { requested = true; }, { signal });
     video.addEventListener('playing', () => {
+      if (!requested || video.paused) return;
       clear();
       if (direct) direct.hidden = true;
       if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal);
@@ -91,14 +94,14 @@ class StudioFilm extends HTMLElement {
     video.addEventListener('waiting', waiting, { signal });
     video.addEventListener('error', fail, { signal });
     video.addEventListener('pause', () => {
-      if (video.paused && !video.error) { requested = false; clear(); }
+      if (!video.paused || video.error || !requested || video.ended) return;
+      if (this.hasAttribute('data-cover')) stop();
+      else { requested = false; clear(); }
     }, { signal });
     video.addEventListener('ended', () => {
-      requested = false;
-      cover();
-      clear();
-      button.hidden = false;
-      video.controls = false;
+      const restoreFocus = document.activeElement === video;
+      stop();
+      if (restoreFocus) button.focus({ preventScroll: true });
     }, { signal });
     this.closest('slideshow-component')?.addEventListener('slideshow:select', (event) => {
       if (!event.detail.slide?.contains(this)) stop();

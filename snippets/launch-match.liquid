@@ -6,19 +6,36 @@
 {%- enddoc -%}
 {%- liquid
   assign query = terms | downcase | strip | replace: 'hoodies', 'hoodie' | replace: 'crewnecks', 'crewneck' | replace: 'zip-up', 'zip' | replace: 'zipper', 'zip' | replace: 'k-00', 'k00' | replace: 'crew neck', 'crewneck'
+  assign query = query | replace: 'k-', 'k' | replace: 'zip up', 'zip' | replace: 'zipup', 'zip' | replace: 'crew-neck', 'crewneck'
   assign words = query | split: ' '
   assign title = item.title | downcase
   assign visible = true
   assign literal = true
   for word in words
     case word
+      when 'k1', 'k2', 'k3', 'k5', 'k01', 'k02', 'k03', 'k05'
+        assign style = word | slice: -1 | prepend: 'k00'
+        unless title contains style
+          assign visible = false
+        endunless
+      when 'pullover', 'pullovers'
+        unless title contains 'hoodie'
+          assign visible = false
+        endunless
+        if title contains 'zip'
+          assign visible = false
+        endif
+      when 'sweatshirt', 'sweatshirts', 'sweater', 'sweaters'
+        unless title contains 'crewneck'
+          assign visible = false
+        endunless
       when 'tee', 'tees', 'tshirt', 't-shirt', 't-shirts', 'shirts'
         assign visible = false
       when 'k001', 'k002', 'k003', 'k005', 'hoodie', 'crewneck', 'zip', 'relaxed', 'regular'
         unless title contains word
           assign visible = false
         endunless
-      when 'black', 'fleece', '340', 'gsm', 'kock', 'kroch', 'kockkroch', 'fit'
+      when 'black', 'fleece', '340', 'gsm', '340gsm', '3-thread', 'kock', 'kroch', 'kockkroch', 'fit'
         continue
       else
         assign literal = false

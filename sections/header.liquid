@@ -320,13 +320,14 @@
 
 <script type="application/ld+json">
   {
-    "@context": "http://schema.org",
+    "@context": "https://schema.org",
     "@type": "Organization",
-    "name": {{ shop.name | json }},
-    {% if settings.logo %}
-      "logo": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }},
+    "name": "KOCK KROCH",
+    {% assign brand_logo = settings.launch_wordmark | default: settings.logo %}
+    {% if brand_logo %}
+      "logo": {{ brand_logo | image_url: width: 1000 | prepend: "https:" | json }},
     {% endif %}
-    "url": {{ request.origin | append: page.url | json }}
+    "url": {{ request.origin | append: routes.root_url | json }}
   }
 </script>
 

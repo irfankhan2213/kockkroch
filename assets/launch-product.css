@@ -174,7 +174,9 @@
   padding: 10px 15px;
   font-size: .84rem;
 }
+.studio-film__status:not(:empty), .studio-film__download { left: 16px; max-width: calc(100% - 32px); }
 .studio-film__download { top: 70px; text-decoration: underline; }
+.studio-film__play:focus-visible, .studio-film__download:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 .template-product .product-information:has([data-studio-gallery]) .product-details h1 {
   margin: 0;
   color: var(--launch-ink);
@@ -245,6 +247,16 @@
   .template-product [data-studio-gallery] .slideshow-controls__thumbnails .launch-gallery-view {
     width: clamp(44px, calc((min(100vw - 2 * var(--launch-gutter), max(340px, 52svh)) - 36px) / 5), 78px);
     flex: none;
+  }
+  .template-product [data-studio-gallery] .slideshow-controls__thumbnails:has(> :nth-child(6)) {
+    gap: clamp(2px, 1vw, 6px);
+  }
+  .template-product [data-studio-gallery] .slideshow-controls__thumbnails:has(> :nth-child(6)) .launch-gallery-view {
+    width: clamp(44px, calc((min(100vw - 2 * var(--launch-gutter), max(340px, 52svh)) - 5vw - 8px) / 6), 73px);
+  }
+  .template-product [data-studio-gallery] .slideshow-controls__thumbnails:has(> :nth-child(6)) .launch-gallery-view__label {
+    font-size: clamp(.57rem, 2.45vw, .68rem);
+    letter-spacing: -.02em;
   }
   .template-product [data-studio-gallery] .launch-gallery-view img { aspect-ratio: 1.25; }
   .template-product [data-studio-gallery] .launch-gallery-view__label { font-size: clamp(.6rem, 2.75vw, .7rem); white-space: nowrap; }

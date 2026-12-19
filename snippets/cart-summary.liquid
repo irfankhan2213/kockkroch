@@ -283,9 +283,37 @@
       {{ content_for_additional_checkout_buttons }}
     </div>
   {% endif %}
+
+  {% if cart.item_count > 0 and pages.contact %}
+    {% liquid
+      assign help_url = pages.contact.url | append: '?topic=checkout'
+      if cart.items.size == 1
+        assign line = cart.items.first
+        assign style = line.product.title | split: ' ' | first
+        assign size = line.variant.option1 | url_encode
+        assign styles = 'K001,K002,K003,K005' | split: ','
+        if styles contains style
+          assign help_url = help_url | append: '&piece=' | append: style | append: '&size=' | append: size
+        endif
+      endif
+    %}
+    <a class="cart-help-link" href="{{ help_url | escape }}#Message">Need help with checkout? <span aria-hidden="true">↗</span></a>
+  {% endif %}
 </div>
 
 {% stylesheet %}
+  .cart-help-link {
+    display: block;
+    grid-column: 1 / -1;
+    width: 100%;
+    padding-block: 10px;
+    color: inherit;
+    font-size: .875rem;
+    line-height: 1.45;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .cart-actions {
     display: flex;
     flex-direction: column;

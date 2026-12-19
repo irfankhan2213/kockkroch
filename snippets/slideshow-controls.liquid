@@ -114,7 +114,11 @@
                   assign description = media.alt | downcase
                   if media.media_type == 'video' or media.media_type == 'external_video'
                     assign media_label = 'Film'
-                  elsif forloop.index == 5
+                  elsif description contains 'worn in studio' and description contains 'back view'
+                    assign media_label = 'Worn back'
+                  elsif description contains 'worn in studio'
+                    assign media_label = 'Worn'
+                  elsif forloop.index >= 5
                     assign media_label = 'On body'
                   elsif description contains 'close-up' or description contains 'studio detail'
                     assign media_label = 'Close-up'
@@ -122,6 +126,8 @@
                     assign media_label = 'Back'
                   elsif forloop.first or description contains 'front view' or description contains 'front studio'
                     assign media_label = 'Front'
+                  else
+                    assign media_label = 'Detail'
                   endif
                 endif
                 assign control_label = 'accessibility.slide_status' | t: index: forloop.index, length: forloop.length
