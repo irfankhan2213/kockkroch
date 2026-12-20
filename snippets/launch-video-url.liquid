@@ -9,6 +9,8 @@
     case media_key
       when '104906287', '104906288', '105085152', '105261342', '105085154', '104906293'
         assign url = url | replace: '.HD-1080p-7.2Mbps-', '.HD-720p-4.5Mbps-'
+      when '105860113'
+        assign url = url | replace: '.HD-1080p-4.8Mbps-', '.HD-720p-3.0Mbps-'
       when '105327539', '105327540'
         assign url = url | replace: '.HD-1080p-3.3Mbps-', '.HD-720p-2.1Mbps-'
     endcase

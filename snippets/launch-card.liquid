@@ -8,7 +8,26 @@
   assign url = item.url | split: '?' | first
   assign title = item.title
   assign front = item.featured_image
-  assign back = item.images[1]
+  if item.metafields.launch.fit.value != blank
+    for photo in item.images
+      capture view
+        render 'launch-image-view', photo: photo
+      endcapture
+      case view
+        when 'on-him'
+          assign him = photo
+        when 'on-her'
+          assign her = photo
+        when 'detail'
+          assign detail = photo
+        when 'back'
+          assign reverse = photo
+      endcase
+    endfor
+    if item.handle == 'k001-relaxed-crewneck'
+      assign reverse = null
+    endif
+  endif
   assign fit = item.metafields.launch.fit.value
   assign code = title | split: ' ' | first
   assign name = title
@@ -31,13 +50,26 @@
   endif
 -%}
 {% if url != blank %}
-  <li class="launch-card">
+  <li class="launch-card"
+    {% unless him %}data-no-him{% endunless %}
+    {% unless her %}data-no-her{% endunless %}
+    {% unless detail %}data-no-detail{% endunless %}
+  >
     <a href="{{ url | strip | escape }}" class="launch-card__link" aria-label="{{ title | escape }}{% if item.price > 0 %}, {{ price_label | strip_html | escape }}{% endif %}">
       <div class="launch-card__media">
         {% if front %}
           {{ front | image_url: width: 1200 | image_tag: loading: loading, widths: '320, 440, 540, 680, 800, 960, 1200', sizes: image_sizes, alt: '' }}
-          {% if back and fit != blank %}
-            {{ back | image_url: width: 1200 | image_tag: class: 'launch-card__back', loading: 'lazy', widths: '320, 440, 540, 680, 800, 960, 1200', sizes: image_sizes, alt: '' }}
+          {% if reverse %}
+            {{ reverse | image_url: width: 1200 | image_tag: class: 'launch-card__back', loading: 'lazy', widths: '320, 440, 540, 680, 800, 960, 1200', sizes: image_sizes, alt: '' }}
+          {% endif %}
+          {% if detail %}
+            {{ detail | image_url: width: 1200 | image_tag: class: 'launch-card__detail', loading: 'lazy', widths: '320, 440, 540, 680, 800, 960, 1200', sizes: image_sizes, alt: '' }}
+          {% endif %}
+          {% if him %}
+            {{ him | image_url: width: 1200 | image_tag: class: 'launch-card__him', loading: 'lazy', widths: '320, 440, 540, 680, 800, 960, 1200', sizes: image_sizes, alt: '' }}
+          {% endif %}
+          {% if her %}
+            {{ her | image_url: width: 1200 | image_tag: class: 'launch-card__her', loading: 'lazy', widths: '320, 440, 540, 680, 800, 960, 1200', sizes: image_sizes, alt: '' }}
           {% endif %}
         {% else %}
           {{ 'product-1' | placeholder_svg_tag: 'launch-card__placeholder' }}

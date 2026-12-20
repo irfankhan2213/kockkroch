@@ -1,0 +1,21 @@
+{%- doc -%}
+  Classify a launch image without depending on its position in the gallery.
+  @param {object} photo - Product image or media
+{%- enddoc -%}
+{%- liquid
+  assign source = photo.preview_image.src | default: photo.src | downcase
+  assign description = photo.alt | downcase
+  if photo.media_type == 'video' or photo.media_type == 'external_video'
+    echo 'film'
+  elsif source contains '-woman-studio-' or description contains 'on a woman in the studio'
+    echo 'on-her'
+  elsif source contains '-man-studio-' or description contains 'on a man in the studio'
+    echo 'on-him'
+  elsif source contains '-detail' or description contains 'close-up' or description contains 'studio detail'
+    echo 'detail'
+  elsif description contains 'back view' or description contains 'back studio'
+    echo 'back'
+  elsif description contains 'front view' or description contains 'front studio'
+    echo 'front'
+  endif
+-%}

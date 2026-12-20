@@ -80,6 +80,9 @@
   aspect-ratio: 1;
   object-fit: cover;
 }
+.template-product [data-studio-gallery] .launch-gallery-view[data-studio-view^='on-'] img {
+  object-position: center top !important;
+}
 .template-product [data-studio-gallery] .slideshow-controls__thumbnails .launch-gallery-view[aria-selected='true'] {
   outline: none;
   border-bottom-color: currentColor;

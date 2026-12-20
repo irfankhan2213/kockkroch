@@ -731,8 +731,24 @@ body:has(.launch-film-dialog[open]), body:has(.launch-reels__player:popover-open
 .launch-card__link { display: block; color: inherit; text-decoration: none; }
 .launch-card__media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #dedbd3; }
 .launch-card__media :is(img,svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
-.launch-card__back { position: absolute; inset: 0; opacity: 0; }
-.launch-collection:has(input[value='back']:checked) .launch-card__back { opacity: 1; }
+.launch-card__media img:not(:first-child) { position: absolute; inset: 0; opacity: 0; }
+.launch-card__media :is(.launch-card__detail, .launch-card__him, .launch-card__her) { display: none; }
+.launch-card__media :is(.launch-card__him, .launch-card__her) { object-position: center top; }
+.launch-collection:has(.launch-card[data-no-detail]) .launch-views label:has([value='detail']),
+.launch-collection:has(.launch-card[data-no-him]) .launch-views label:has([value='on-him']),
+.launch-collection:has(.launch-card[data-no-her]) .launch-views label:has([value='on-her']) { display: none; }
+.launch-collection:has(.launch-views [value='detail']:checked) .launch-card__media img.launch-card__detail,
+.launch-collection:has(.launch-views [value='on-him']:checked) .launch-card__media img.launch-card__him,
+.launch-collection:has(.launch-views [value='on-her']:checked) .launch-card__media img.launch-card__her {
+  display: block;
+  opacity: 1;
+}
+.launch-collection:has(.launch-views :checked:not([value='front'])) .launch-card__code,
+.launch-collection .launch-card__link:hover .launch-card__code {
+  color: var(--launch-ink);
+  background: var(--launch-bone);
+  padding: 4px 6px;
+}
 .launch-card__code {
   position: absolute;
   top: 14px;
@@ -958,9 +974,10 @@ html:has(.kk-terms-dialog[open]) { overflow: hidden; }
   .launch-story__inner { padding-block: 30px 36px; }
   .launch-section-header { gap: 10px; }
   .launch-section-header :is(h1,h2) { font-size: clamp(1.9rem, 8.3vw, 3.6rem); }
-  .launch-views { gap: 15px; }
   .launch-views label { font-size: .79rem; }
-  .launch-section-header:has(.launch-collection__description) { align-items: start; flex-direction: column; gap: 4px; }
+  .launch-section-header:has(.launch-collection__description, .launch-views) { align-items: start; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .launch-views { gap: clamp(16px, 5vw, 28px); }
+  .launch-views label { min-width: 44px; justify-content: center; white-space: nowrap; }
   .launch-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 12px; }
   .launch-collection--related .launch-grid {
     display: flex;
@@ -998,7 +1015,11 @@ html:has(.kk-terms-dialog[open]) { overflow: hidden; }
 
 @media (hover: hover) and (pointer: fine) {
   .launch-card__link:hover img { transform: scale(1.035); }
-  .launch-collection:has(.launch-views input[value='front']:checked) .launch-card__link:hover .launch-card__back { opacity: 1; }
+  .launch-collection:has(.launch-views input[value='front']:checked) .launch-card__link:hover .launch-card__back,
+  .launch-collection:has(.launch-views input[value='front']:checked) .launch-card__link:hover .launch-card__media:not(:has(.launch-card__back)) .launch-card__detail {
+    display: block;
+    opacity: 1;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .launch-hero__teaser { visibility: hidden; }

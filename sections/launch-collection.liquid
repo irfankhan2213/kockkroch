@@ -33,6 +33,7 @@
 -%}
 
 {% if show_collection %}
+  <script type="module" src="{{ 'launch-views.js' | asset_url }}"></script>
   <section id="LaunchCollection" class="launch-collection launch-shell{% if related %} launch-collection--related{% endif %}" aria-labelledby="LaunchCollectionTitle-{{ section.id }}">
     <header class="launch-section-header">
       <div>
@@ -52,7 +53,9 @@
         <fieldset class="launch-views">
           <legend class="visually-hidden">Product view</legend>
           <label><input type="radio" name="view-{{ section.id }}" value="front" checked><span>Front</span></label>
-          <label><input type="radio" name="view-{{ section.id }}" value="back"><span>Back</span></label>
+          <label><input type="radio" name="view-{{ section.id }}" value="detail"><span>Details</span></label>
+          <label><input type="radio" name="view-{{ section.id }}" value="on-him"><span>On him</span></label>
+          <label><input type="radio" name="view-{{ section.id }}" value="on-her"><span>On her</span></label>
         </fieldset>
       {% endif %}
     </header>

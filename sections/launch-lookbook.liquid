@@ -9,6 +9,14 @@
         render 'launch-piece-url', code: look.code
       endcapture
       assign destination = destination | strip
+      if destination != blank
+        capture view
+          render 'launch-image-view', photo: look.image
+        endcapture
+        if view == 'on-him' or view == 'on-her'
+          assign destination = destination | append: '?look=' | append: view
+        endif
+      endif
     %}
     <li {{ block.shopify_attributes }}>
       {% if destination != blank %}
