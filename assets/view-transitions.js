@@ -7,6 +7,14 @@
     disableCrossDocumentViewTransitions();
   }
 
+  // Shopify checkout does not opt into the storefront's cross-document animation.
+  // Restore normal transitions if the browser brings this page back from its cache.
+  window.addEventListener('submit', (event) => {
+    if (event.defaultPrevented || !event.submitter?.matches('button[name="checkout"][form="cart-form"]')) return;
+    const override = disableCrossDocumentViewTransitions();
+    window.addEventListener('pageshow', () => override.remove(), { once: true });
+  });
+
   const viewTransitionRenderBlocker = document.getElementById('view-transition-render-blocker');
   // Remove the view transition render blocker if the user has reduced motion enabled or is on a low power device.
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || isLowPowerDevice()) {
@@ -145,6 +153,7 @@
 
     // 2. Never let the render blocker hold first paint on these browsers.
     document.getElementById('view-transition-render-blocker')?.remove();
+    return style;
   }
 
   /*
