@@ -87,11 +87,21 @@ function connectFilm(component) {
       if (name === 'playing' && direct) direct.hidden = true;
     }, { signal });
   }
-  button.addEventListener('click', (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  // Share the storefront player, so each recipient gets their own screen's crop.
+  const primary = !window.Shopify?.designMode && component === document.querySelector('[data-launch-film]');
+  const filmHash = '#film';
+  let returnHash = '';
+  function setHash(hash) {
+    const url = new URL(location.href);
+    url.hash = hash;
+    try {
+      history.replaceState(history.state, '', url);
+    } catch { /* The player still works inside a restricted frame. */ }
+  }
+  function openFilm(fromLink) {
+    if (dialog.open) return;
     const source = portrait.matches ? video.dataset.mobile : video.dataset.desktop;
     if (!source) return;
-    event.preventDefault();
     fallback = portrait.matches ? video.dataset.mobileSmall : video.dataset.desktopSmall;
     if (direct) {
       direct.hidden = true;
@@ -107,8 +117,30 @@ function connectFilm(component) {
     if (video.ended) video.currentTime = 0;
     dialog.showModal();
     syncTeaser();
-    video.play().catch(() => {}); // Leave controls visible if autoplay is declined.
+    if (!fromLink || (!reducedMotion.matches && !connection?.saveData && !document.hidden)) {
+      video.play().catch(() => {}); // Native controls remain available if autoplay is declined.
+    }
+  }
+
+  button.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openFilm(false);
+    if (primary && dialog.open && location.hash !== filmHash) {
+      returnHash = location.hash;
+      setHash(filmHash);
+    }
   }, { signal });
+
+  if (primary) {
+    // Keep the Liquid MP4 link as the fallback until the dialog is ready.
+    button.setAttribute('href', filmHash);
+    window.addEventListener('hashchange', () => {
+      if (location.hash === filmHash) openFilm(true);
+      else if (dialog.open) dialog.close();
+    }, { signal });
+    if (location.hash === filmHash) openFilm(true);
+  }
 
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
@@ -116,6 +148,8 @@ function connectFilm(component) {
   dialog.addEventListener('close', () => {
     clearTimeout(timer);
     video.pause();
+    if (primary && location.hash === filmHash) setHash(returnHash);
+    returnHash = '';
     syncTeaser();
     button.focus({ preventScroll: true });
   }, { signal });
