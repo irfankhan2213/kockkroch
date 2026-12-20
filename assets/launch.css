@@ -91,6 +91,7 @@
   }
   #header-component .header__columns:has(.launch-menu-split) { column-gap: 8px; }
   #header-component .header__column:has(.launch-nav-secondary) { gap: 0; }
+  #header-component .launch-nav-secondary { margin-inline-end: 12px; }
   #header-component .launch-wordmark--header {
     height: clamp(23px, 3.1vw, 32px);
     width: auto;
@@ -383,8 +384,10 @@ html:not(.launch-intro-active) .launch-intro { display: none; }
     clip-path: inset(0 0 0 45.75%);
   }
 }
-@media (750px <= width <= 1020px) {
-  .launch-hero__stage:not(.launch-hero__stage--no-model) .launch-wordmark--hero { --mark-width: 90%; }
+@media (750px <= width <= 1160px) {
+  .launch-hero__stage:not(.launch-hero__stage--no-model) .launch-wordmark--hero {
+    --mark-width: clamp(86%, calc(110% - 160px), 95.5%);
+  }
 }
 .launch-hero__model {
   position: absolute;
@@ -943,7 +946,7 @@ html:has(.kk-terms-dialog[open]) { overflow: hidden; }
     inset-inline: var(--launch-gutter);
   }
   .launch-hero__stage:not(.launch-hero__stage--no-model) .launch-wordmark--hero {
-    --mark-width: clamp(72%, calc(114.5% - var(--model-height) * .45), 90%);
+    --mark-width: clamp(66%, calc(114.5% - var(--model-height) * .45), 90%);
   }
   .launch-motion { --mark: 49%; }
   .launch-motion__stage { top: var(--stage-top); height: var(--model-height); }
@@ -954,7 +957,7 @@ html:has(.kk-terms-dialog[open]) { overflow: hidden; }
   .launch-hero__intro { top: calc(var(--stage-top) + 4%); max-width: 28vw; }
   .launch-hero__intro .launch-kicker { font-size: .66rem; letter-spacing: .15em; margin-bottom: 6px; }
   .launch-hero__intro .launch-kicker::after { width: 20px; }
-  .launch-hero__statement { font-size: clamp(.76rem, 3.33vw, .93rem); line-height: 1.3; text-wrap: pretty; }
+  .launch-hero__statement { font-size: clamp(.75rem, 3.12vw, .92rem); line-height: 1.32; max-width: 16ch; }
   .launch-hero__film { width: clamp(102px,28vw,135px); }
   .launch-hero__play { font-size: .63rem; gap: 5px; padding-top: 6px; }
   .launch-hero__teaser-toggle { inset: -3px -3px auto auto; }
