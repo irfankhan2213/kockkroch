@@ -37,7 +37,7 @@
 
     {% if section.settings.model_image %}
       <div class="launch-hero__model"{% if has_motion %} style="--cutout: url(#StudioKey-{{ section.id }})"{% endif %}>
-        {{ section.settings.model_image | image_url: width: section.settings.model_image.width | image_tag: widths: '160, 240, 320, 400, 480, 640, 800, 952', sizes: '(min-width: 1200px) 375px, (min-width: 750px) 25vw, 41vw', loading: 'eager', fetchpriority: 'high' }}
+        {{ section.settings.model_image | image_url: width: section.settings.model_image.width | image_tag: widths: '320, 400, 480, 640, 800, 952', sizes: '(min-width: 1200px) 375px, (min-width: 750px) 25vw, 41vw', loading: 'eager', fetchpriority: 'high' }}
       </div>
     {% endif %}
 
@@ -120,6 +120,9 @@
     {% endif %}
   </div>
 
+  {% if has_motion %}
+    <script type="module" async fetchpriority="high" src="{{ 'launch-motion.js' | asset_url }}"></script>
+  {% endif %}
 </section>
 
 {% schema %}

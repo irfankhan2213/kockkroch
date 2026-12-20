@@ -24,7 +24,9 @@
   <svg class="launch-motion__key" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <filter id="StudioKey-{{ uid }}" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
-        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -.35 -.9 -2.75 3.75 0"/>
+        {% comment %}Apply the key separately so WebKit preserves the original colours when alpha clips.{% endcomment %}
+        <feColorMatrix in="SourceGraphic" type="matrix" result="key" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.35 -.9 -2.75 3.75 0"/>
+        <feComposite in="SourceGraphic" in2="key" operator="in"/>
       </filter>
     </defs>
   </svg>
@@ -41,4 +43,3 @@
     <span aria-hidden="true">{{ 'icon-play.svg' | inline_asset_content }}</span>
   </button>
 </launch-motion>
-<script type="module" src="{{ 'launch-motion.js' | asset_url }}"></script>

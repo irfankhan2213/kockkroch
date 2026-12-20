@@ -149,6 +149,11 @@ class LaunchMotion extends HTMLElement {
       video.preload = 'auto';
       video.src = video.dataset[rendition].trim();
     };
+    // Prime only the selected take while the intro is on screen.
+    if (!saveData && !reduced.matches && !document.hidden && !location.hash) {
+      const rect = stage.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) load(active);
+    }
     const updateButton = () => {
       button.setAttribute('aria-label', paused ? 'Play model movement' : 'Pause model movement');
       button.dataset.paused = String(paused);
@@ -161,11 +166,26 @@ class LaunchMotion extends HTMLElement {
       button.hidden = true;
       this.dataset.phase = 'still';
     };
+    const startPose = (skipWalk = false) => {
+      clearTimeout(startTimer);
+      outstanding = null;
+      active = pose;
+      if (skipWalk) {
+        // Release an abandoned range request before starting the pose on a slow link.
+        walk.pause();
+        walk.removeAttribute('src');
+        walk.load();
+      }
+      if (skipWalk || pose.readyState < 2) this.dataset.phase = 'poster';
+      if (pose.error) retry(pose);
+      else play();
+    };
     const retry = (video) => {
       if (signal.aborted || failed || video !== active) return;
       const compact = video.dataset.sd?.trim();
       if (video.currentTime > 0 || !compact || video.getAttribute('src') === compact) {
-        fallback();
+        if (video === walk) startPose(true);
+        else fallback();
         return;
       }
       outstanding = null;
@@ -194,7 +214,7 @@ class LaunchMotion extends HTMLElement {
       if (outstanding === active || !active.paused) return;
       const video = active;
       load(video);
-      // A stalled stream should leave an intentional still and a manual retry.
+      // Keep a still visible until the player actually has a frame.
       if (!this.dataset.phase || ['still', 'waiting', 'poster'].includes(this.dataset.phase)) {
         this.dataset.phase = video === pose ? 'poster' : 'waiting';
         clearTimeout(startTimer);
@@ -202,24 +222,19 @@ class LaunchMotion extends HTMLElement {
           if (signal.aborted || video !== active || !['waiting', 'poster'].includes(this.dataset.phase)) return;
           // If the entrance is late, keep the aligned poster until the stance is ready.
           if (!video.paused && video.readyState >= 2 && video.currentTime > 0) return;
-          outstanding = null;
-          video.pause();
           if (video === walk) {
-            active = pose;
-            this.dataset.phase = 'poster';
-            play();
+            startPose(true);
             return;
           }
           const compact = video.dataset.sd?.trim();
           if (compact && video.getAttribute('src') !== compact && video.readyState < 2) {
+            outstanding = null;
+            video.pause();
             video.src = compact;
             play();
-            return;
           }
-          paused = true;
-          this.dataset.phase = 'still';
-          button.hidden = false;
-          updateButton();
+          // Leave the last rendition buffering. Its playing event can still
+          // replace the poster without a second tap when the network recovers.
         }, video === walk ? 2050 : 9500);
       }
       outstanding = video;
@@ -285,11 +300,10 @@ class LaunchMotion extends HTMLElement {
       }, { signal });
     }
     walk.addEventListener('ended', () => {
+      if (active !== walk) return;
       this.arrived = true;
       try { sessionStorage.setItem(sessionKey, 'seen'); } catch {}
-      active = pose;
-      if (pose.error) retry(pose);
-      else play();
+      startPose();
     }, { signal });
     button.addEventListener('click', () => {
       paused = !paused;
