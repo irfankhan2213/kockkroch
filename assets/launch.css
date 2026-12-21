@@ -352,43 +352,7 @@ html:not(.launch-intro-active) .launch-intro { display: none; }
 }
 
 .launch-wordmark--hero { width: 100%; }
-/* Keep both Ks legible around the silhouette. Each half uses the same,
-   unscaled-in-proportion artwork, clipped only in the gap between words. */
-@supports (clip-path: inset(0)) {
-  .launch-hero__stage:not(.launch-hero__stage--no-model) .launch-wordmark--hero {
-    --mark-width: 95.5%;
-    position: relative;
-    mask-image: none;
-    background-color: transparent;
-  }
-  .launch-hero__stage:not(.launch-hero__stage--no-model) .launch-wordmark--hero::before,
-  .launch-hero__stage:not(.launch-hero__stage--no-model) .launch-wordmark--hero::after {
-    content: '';
-    position: absolute;
-    width: var(--mark-width);
-    top: 50%;
-    transform: translateY(-50%);
-    aspect-ratio: var(--launch-wordmark-ratio);
-    background-color: currentColor;
-    mask-image: var(--launch-wordmark-mask);
-    mask-mode: luminance;
-    mask-repeat: no-repeat;
-    mask-size: 100% 100%;
-  }
-  .launch-wordmark--hero::before {
-    left: calc(var(--mark-width) * -.059);
-    clip-path: inset(0 54.25% 0 0);
-  }
-  .launch-wordmark--hero::after {
-    right: calc(var(--mark-width) * -.053);
-    clip-path: inset(0 0 0 45.75%);
-  }
-}
-@media (750px <= width <= 1160px) {
-  .launch-hero__stage:not(.launch-hero__stage--no-model) .launch-wordmark--hero {
-    --mark-width: clamp(86%, calc(110% - 160px), 95.5%);
-  }
-}
+
 .launch-hero__model {
   position: absolute;
   z-index: 1;
@@ -941,12 +905,9 @@ html:has(.kk-terms-dialog[open]) { overflow: hidden; }
   .launch-hero__stage--no-model .launch-hero__wordmark { top: 10px; transform: none; }
   .launch-hero__model { inset: var(--stage-top) 2% auto 10%; height: var(--model-height); }
   .launch-hero__stage--motion .launch-hero__model { top: var(--stage-top); left: 49%; height: var(--model-height); }
-  /* Leave enough of the centre clear for both shoulders, including the static poster. */
   .launch-hero__stage:not(.launch-hero__stage--no-model) .launch-hero__wordmark {
     inset-inline: var(--launch-gutter);
-  }
-  .launch-hero__stage:not(.launch-hero__stage--no-model) .launch-wordmark--hero {
-    --mark-width: clamp(66%, calc(114.5% - var(--model-height) * .45), 90%);
+    top: calc(var(--stage-top) + var(--model-height) * .6);
   }
   .launch-motion { --mark: 49%; }
   .launch-motion__stage { top: var(--stage-top); height: var(--model-height); }
