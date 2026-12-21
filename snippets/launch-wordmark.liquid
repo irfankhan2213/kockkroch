@@ -27,6 +27,7 @@
   {%- if mask_url contains '/kock-kroch-mirrored-wordmark-hd.png' -%}
     {%- assign view_box = '-216 -44 3640 712' -%}
     {%- if placement == 'hero' -%}
+      {%- assign split_hero = true -%}
       {%- assign view_box = '-1 0 3114 612' -%}
       {%- assign ratio = 3114.0 | divided_by: 612 -%}
     {%- endif -%}
@@ -36,7 +37,7 @@
     {%- assign mask_url = artwork | strip | base64_encode | prepend: 'data:image/svg+xml;base64,' -%}
   {%- endif -%}
   <span
-    class="launch-wordmark launch-wordmark--{{ placement }}"
+    class="launch-wordmark launch-wordmark--{{ placement }}"{% if split_hero %} data-hero-words{% endif %}
     {% if placement == 'hero' %}aria-hidden="true"{% else %}role="img" aria-label="{{ label | escape }}"{% endif %}
     style="--launch-wordmark-ratio: {{ ratio }}; --launch-wordmark-mask: url('{{ mask_url | escape }}');"
   ></span>

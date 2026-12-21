@@ -352,6 +352,41 @@ html:not(.launch-intro-active) .launch-intro { display: none; }
 }
 
 .launch-wordmark--hero { width: 100%; }
+/* Keep both Ks visible around the desktop model. The split sits between the two
+   K outlines at x=1392 of the 3114-unit hero artwork. */
+@media (min-width: 750px) {
+  .launch-wordmark--hero[data-hero-words] {
+    --word-width: clamp(73.6%, 94% - 137px, 81.7%);
+    position: relative;
+    background-color: transparent;
+    mask-image: none;
+  }
+  .launch-hero__stage--no-model .launch-wordmark--hero[data-hero-words] {
+    --word-width: 96.4%;
+  }
+  .launch-wordmark--hero[data-hero-words]::before,
+  .launch-wordmark--hero[data-hero-words]::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: var(--word-width);
+    aspect-ratio: var(--launch-wordmark-ratio);
+    transform: translateY(-50%);
+    background-color: currentColor;
+    mask-image: var(--launch-wordmark-mask);
+    mask-mode: luminance;
+    mask-repeat: no-repeat;
+    mask-size: 100% 100%;
+  }
+  .launch-wordmark--hero[data-hero-words]::before {
+    left: 0;
+    clip-path: inset(0 55.3% 0 0);
+  }
+  .launch-wordmark--hero[data-hero-words]::after {
+    right: 0;
+    clip-path: inset(0 0 0 44.7%);
+  }
+}
 
 .launch-hero__model {
   position: absolute;
