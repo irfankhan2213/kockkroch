@@ -3,7 +3,7 @@
     {{ section.settings.detail | image_url: width: 1080 | image_tag: loading: 'lazy', widths: '420, 640, 800, 900, 1080', sizes: '(min-width: 1680px) 740px, (min-width: 750px) 45vw, 94vw' }}
   {% endif %}
   <div class="kk-fit__body">
-    <p class="launch-kicker">Fit guide</p>
+    <p class="launch-kicker">Size guides</p>
     <h2 id="Fit-{{ section.id }}">{{ section.settings.title | escape }}</h2>
     <div class="kk-fit__row">
       <h3>Relaxed</h3>
@@ -11,8 +11,8 @@
       <div>
         {% capture crew %}{% render 'launch-piece-url', code: 'K001' %}{% endcapture %}
         {% capture relaxed %}{% render 'launch-piece-url', code: 'K002' %}{% endcapture %}
-        {% if crew != blank %}<a href="{{ crew | strip | escape }}">K001 Crewneck <span aria-hidden="true">↗</span></a>{% endif %}
-        {% if relaxed != blank %}<a href="{{ relaxed | strip | escape }}">K002 Hoodie <span aria-hidden="true">↗</span></a>{% endif %}
+        {% if crew != blank %}<a href="{{ crew | strip | escape }}#size-guide" aria-label="K001 Crewneck size guide">K001 Crewneck <span aria-hidden="true">↗</span></a>{% endif %}
+        {% if relaxed != blank %}<a href="{{ relaxed | strip | escape }}#size-guide" aria-label="K002 Hoodie size guide">K002 Hoodie <span aria-hidden="true">↗</span></a>{% endif %}
       </div>
     </div>
     <div class="kk-fit__row">
@@ -21,13 +21,13 @@
       {% capture regular %}{% render 'launch-piece-url', code: 'K003' %}{% endcapture %}
       {% capture zip %}{% render 'launch-piece-url', code: 'K005' %}{% endcapture %}
       <div>
-        {% if regular != blank %}<a href="{{ regular | strip | escape }}">K003 Hoodie <span aria-hidden="true">↗</span></a>{% endif %}
-        {% if zip != blank %}<a href="{{ zip | strip | escape }}">K005 Zip Hoodie <span aria-hidden="true">↗</span></a>{% endif %}
+        {% if regular != blank %}<a href="{{ regular | strip | escape }}#size-guide" aria-label="K003 Hoodie size guide">K003 Hoodie <span aria-hidden="true">↗</span></a>{% endif %}
+        {% if zip != blank %}<a href="{{ zip | strip | escape }}#size-guide" aria-label="K005 Zip Hoodie size guide">K005 Zip Hoodie <span aria-hidden="true">↗</span></a>{% endif %}
       </div>
     </div>
     <details class="kk-fit__row">
       <summary>How to measure your favourite sweatshirt</summary>
-      <p>Lay it flat without stretching the fabric. Measure straight across from one underarm seam to the other for width, then from the high point of the shoulder to the bottom hem for length.</p>
+      <p>Lay it flat without stretching it. Measure across the chest 1 inch (2.5 cm) below the armholes. For length, measure from the shoulder at the neckline to the hem. For sleeves, follow the outside from the shoulder seam to the cuff.</p>
       {% if pages.contact %}<a href="{{ pages.contact.url }}?topic=fit#Message">Ask us about sizing <span aria-hidden="true">↗</span></a>{% endif %}
     </details>
   </div>

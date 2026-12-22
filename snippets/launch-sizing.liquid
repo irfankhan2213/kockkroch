@@ -1,6 +1,6 @@
 {%- doc -%}
   Opens a guide for a single Size option. All availability and variant links
-  come from Shopify. Only confirmed, complete charts have a measurement table.
+  come from Shopify. Product-specific measurements override the Drop 01 fit guides.
   @param {product} item - Product on this page
   @param {string} code - Launch style code
   @param {string} uid - Unique section id
@@ -14,11 +14,44 @@
     assign reference = true
   endif
   assign complete = true
+  assign unit = 'cm'
+  assign fit_fields = 'width,length,sleeve' | split: ','
+  assign drop_sizes = 'S,M,L,XL' | split: ','
+  if values == blank and item.variants.size == drop_sizes.size
+    # Flat garment measurements in inches, in S, M, L, XL order.
+    # The relaxed sheet lists chest, hem and cuff around the garment. These are half-widths.
+    case code
+      when 'K001', 'K002'
+        assign widths = '22.5,23.5,24.5,25.75' | split: ','
+        assign lengths = '27,27.5,28,29' | split: ','
+        assign sleeves = '22.625,23,23.375,23.75' | split: ','
+        assign extra_rows = 'Shoulder width,21.625,22.5,23.375,24.375|Armhole,9.375,9.75,10.125,10.5|Hem width,19,20,21,22.25|Cuff width,3.8125,4,4.1875,4.375'
+        if code == 'K002'
+          assign extra_rows = extra_rows | append: '|Hood height,15.125,15.25,15.375,15.625|Hood width,10.875,11,11.125,11.25'
+        endif
+      when 'K003', 'K005'
+        assign widths = '20.5,21.5,22.5,23.5' | split: ','
+        assign lengths = '26.5,27,28,29' | split: ','
+        assign sleeves = '24,24.5,25,25.5' | split: ','
+        assign extra_rows = 'Shoulder width,16.25,17.25,18.25,19.25|Armhole,9,9.5,10,10.5|Hem width,16,17,18,19|Cuff width,3.25,3.5,3.5,3.75'
+    endcase
+    if widths != blank
+      assign unit = 'in'
+      assign extra_rows = extra_rows | split: '|'
+    endif
+  endif
   for variant in item.variants
-    assign row = values[variant.option1]
-    if row.width == blank or row.length == blank or row.sleeve == blank
-      assign complete = false
-      break
+    if unit == 'in'
+      unless drop_sizes contains variant.option1
+        assign complete = false
+        break
+      endunless
+    else
+      assign row = values[variant.option1]
+      if row.width == blank or row.length == blank or row.sleeve == blank
+        assign complete = false
+        break
+      endif
     endif
   endfor
   assign key = uid | append: '-' | append: item.id
@@ -53,32 +86,47 @@
         <h3>{% if complete %}Garment measurements{% else %}Choose your size{% endif %}</h3>
         {% if complete %}
           <div class="kk-sizing__units" role="group" aria-label="Measurement units">
-            <button type="button" aria-pressed="true" data-unit="cm">cm</button>
-            <button type="button" aria-pressed="false" data-unit="in">in</button>
+            <button type="button" aria-label="Inches" aria-pressed="{% if unit == 'in' %}true{% else %}false{% endif %}" data-unit="in">in</button>
+            <button type="button" aria-label="Centimetres" aria-pressed="{% if unit == 'cm' %}true{% else %}false{% endif %}" data-unit="cm">cm</button>
           </div>
         {% endif %}
       </div>
-      {% if reference and complete %}<p class="kk-sizing__reference">Proposed sample dimensions. Check against the finished garment before release.</p>{% endif %}
+      {% if complete %}
+        <p class="kk-sizing__reference">Approximate measurements (<span data-unit-label>{{ unit }}</span>) with the garment laid flat. Chest is the width across the garment.</p>
+        {% if reference %}<p class="kk-sizing__reference">Sample dimensions for review in the theme editor.</p>{% endif %}
+      {% endif %}
       <table class="kk-sizing__table{% unless complete %} kk-sizing__table--simple{% endunless %}">
-        <caption class="visually-hidden">{{ item.title | escape }} size availability{% if complete %} and dimensions in <span data-unit-label>cm</span>{% endif %}</caption>
+        <caption class="visually-hidden">{{ item.title | escape }} size availability{% if complete %} and dimensions (<span data-unit-label>{{ unit }}</span>){% endif %}</caption>
         <thead>
           <tr>
             <th scope="col">Size</th>
             {% if complete %}
-              <th scope="col">Width</th><th scope="col">Length</th><th scope="col">Sleeve</th>
+              <th scope="col">Chest</th><th scope="col">Length</th><th scope="col">Sleeve</th>
             {% endif %}
             <th scope="col">Availability</th>
           </tr>
         </thead>
         <tbody>
           {% for variant in item.variants %}
-            {% assign row = values[variant.option1] %}
             <tr data-size="{{ variant.option1 | escape }}"{% unless variant.available %} class="kk-sizing__out"{% endunless %}>
               <th scope="row">{{ variant.option1 | escape }}</th>
               {% if complete %}
-                <td data-cm="{{ row.width | escape }}">{{ row.width | escape }}</td>
-                <td data-cm="{{ row.length | escape }}">{{ row.length | escape }}</td>
-                <td data-cm="{{ row.sleeve | escape }}">{{ row.sleeve | escape }}</td>
+                {% if unit == 'in' %}
+                  {% for size_name in drop_sizes %}
+                    {% if size_name == variant.option1 %}
+                      {% assign n = forloop.index0 %}
+                      <td data-in="{{ widths[n] | round: 2 }}" data-cm="{{ widths[n] | times: 2.54 | round: 1 }}">{{ widths[n] | round: 2 }}</td>
+                      <td data-in="{{ lengths[n] | round: 2 }}" data-cm="{{ lengths[n] | times: 2.54 | round: 1 }}">{{ lengths[n] | round: 2 }}</td>
+                      <td data-in="{{ sleeves[n] | round: 2 }}" data-cm="{{ sleeves[n] | times: 2.54 | round: 1 }}">{{ sleeves[n] | round: 2 }}</td>
+                      {% break %}
+                    {% endif %}
+                  {% endfor %}
+                {% else %}
+                  {% assign row = values[variant.option1] %}
+                  {% for field in fit_fields %}
+                    <td data-in="{{ row[field] | divided_by: 2.54 | round: 2 }}" data-cm="{{ row[field] | escape }}">{{ row[field] | escape }}</td>
+                  {% endfor %}
+                {% endif %}
               {% endif %}
               <td>
                 {% if variant.available %}
@@ -91,12 +139,41 @@
           {% endfor %}
         </tbody>
       </table>
+      {% if complete and extra_rows != blank %}
+        <details class="kk-sizing__more">
+          <summary>More measurements</summary>
+          <table class="kk-sizing__table">
+            <caption class="visually-hidden">Additional garment measurements (<span data-unit-label>{{ unit }}</span>)</caption>
+            <thead>
+              <tr><th scope="col">Measure</th>
+                {% for label in drop_sizes %}<th scope="col" data-fit-size="{{ label }}">{{ label }}</th>{% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in extra_rows %}
+                {% assign cells = entry | split: ',' %}
+                <tr>
+                  <th scope="row">{{ cells.first }}</th>
+                  {% for measure in cells offset: 1 %}
+                    {% assign n = forloop.index0 %}
+                    <td data-fit-size="{{ drop_sizes[n] }}" data-in="{{ measure | round: 2 }}" data-cm="{{ measure | times: 2.54 | round: 1 }}">{{ measure | round: 2 }}</td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <p>Measure shoulder to shoulder and straight down the armhole. Take hem and cuff widths across the ribbed edge without stretching.</p>
+          {% if code == 'K002' %}
+            <p>Measure hood height from the top to the front neckline. Measure hood width <span data-in="5" data-cm="12.7">5</span> <span data-unit-label>in</span> below the top.</p>
+          {% endif %}
+        </details>
+      {% endif %}
       <h3>How to measure</h3>
       <p>Lay a favourite piece flat without stretching it.</p>
       <div class="kk-sizing__measure">
         {% render 'launch-fit-drawing', code: code %}
         <ol>
-          <li><b>A</b> <span><strong>Width</strong>Measure straight across, just below the armholes.</span></li>
+          <li><b>A</b> <span><strong>Chest</strong>Measure straight across{% if complete and unit == 'in' %}, <span data-in="1" data-cm="2.5">1</span> <span data-unit-label>in</span> below the armholes{% else %}, just below the armholes{% endif %}.</span></li>
           <li><b>B</b> <span><strong>Length</strong>Measure from the high point of the shoulder to the hem.</span></li>
           <li><b>C</b> <span><strong>Sleeve</strong>Follow the outside from the shoulder seam to the cuff.</span></li>
         </ol>

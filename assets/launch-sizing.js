@@ -16,6 +16,9 @@ class LaunchSizing extends HTMLElement {
       this.querySelectorAll('tr[data-size]').forEach(row => {
         row.toggleAttribute('data-selected', row.dataset.size === size);
       });
+      dialog.querySelectorAll('[data-fit-size]').forEach(cell => {
+        cell.toggleAttribute('data-selected', cell.dataset.fitSize === size);
+      });
       if (!size) return;
       for (const link of region.querySelectorAll('[data-fit-enquiry]')) {
         const url = new URL(link.href);
@@ -23,12 +26,46 @@ class LaunchSizing extends HTMLElement {
         link.href = url.pathname + url.search + url.hash;
       }
     };
-    open.addEventListener('click', event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
+    // Only the main product owns the URL. Keep the Liquid fallback for other contexts.
+    const primary = !window.Shopify?.designMode && this === document.querySelector('main kk-sizing');
+    const guideHash = '#size-guide';
+    let returnHash = '';
+    const setHash = hash => {
+      const url = new URL(location.href);
+      url.hash = hash;
+      try {
+        history.replaceState(history.state, '', url);
+      } catch { /* The guide still works in restricted embeds. */ }
+    };
+    const restoreHash = () => {
+      if (primary && location.hash === guideHash) setHash(returnHash);
+      returnHash = '';
+    };
+    const showGuide = () => {
       refresh();
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
       dialog.scrollTop = 0;
+    };
+    if (primary) {
+      dialog.id = guideHash.slice(1);
+      open.setAttribute('href', guideHash);
+      dialog.addEventListener('close', () => {
+        if (!dialog.open) restoreHash();
+      }, { signal });
+      window.addEventListener('hashchange', () => {
+        if (location.hash === guideHash) showGuide();
+        else if (dialog.open) dialog.close();
+      }, { signal });
+      if (location.hash === guideHash) showGuide();
+    }
+    open.addEventListener('click', event => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      showGuide();
+      if (primary && location.hash !== guideHash) {
+        returnHash = location.hash;
+        setHash(guideHash);
+      }
     }, { signal });
     dialog.addEventListener('click', event => {
       if (!(event.target instanceof Element)) return;
@@ -40,11 +77,12 @@ class LaunchSizing extends HTMLElement {
       const toggle = event.target.closest('[data-unit]');
       if (toggle) {
         const unit = toggle.dataset.unit;
+        if (unit !== 'in' && unit !== 'cm') return;
         dialog.querySelectorAll('[data-unit]').forEach(el => el.setAttribute('aria-pressed', String(el === toggle)));
-        dialog.querySelectorAll('[data-cm]').forEach(cell => {
-          cell.textContent = unit === 'cm' ? cell.dataset.cm : (Number(cell.dataset.cm) / 2.54).toFixed(1);
+        dialog.querySelectorAll('[data-cm][data-in]').forEach(cell => {
+          cell.textContent = cell.dataset[unit];
         });
-        dialog.querySelector('[data-unit-label]').textContent = unit;
+        dialog.querySelectorAll('[data-unit-label]').forEach(label => { label.textContent = unit; });
         return;
       }
       const link = event.target.closest('[data-pick]');
@@ -54,6 +92,8 @@ class LaunchSizing extends HTMLElement {
       if (!input || input.disabled || input.getAttribute('aria-disabled') === 'true') return;
       event.preventDefault();
       dialog.close();
+      // The native picker reads the URL synchronously, before the close event fires.
+      restoreHash();
       input.focus({ preventScroll: true });
       if (!input.checked) input.click();
     }, { signal });
