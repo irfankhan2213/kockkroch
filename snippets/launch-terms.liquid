@@ -1,6 +1,6 @@
 {%- comment -%} KOCK KROCH custom Terms & Conditions drawer rendered when Shopify Legal Policy is unset. {%- endcomment -%}
 <dialog id="LaunchTermsDialog" class="kk-terms-dialog" aria-labelledby="LaunchTermsHeading">
-  <header class="kk-terms-dialog__header">
+  <header id="terms" class="kk-terms-dialog__header">
     <div>
       <p class="launch-kicker">KOCK KROCH &nbsp;/&nbsp; LEGAL</p>
       <h2 id="LaunchTermsHeading">Terms &amp; Conditions</h2>
@@ -72,7 +72,7 @@
       <li><strong>By KOCK KROCH:</strong> We may cancel orders due to stock depletion, unconfirmed payment, unserviceable pin code, pricing error, or suspected fraud, with a full refund to the original payment method within 7 to 10 business days.</li>
     </ul>
 
-    <h3>10. Return, Exchange &amp; Refund Summary</h3>
+    <h3 id="shipping-returns" tabindex="-1">10. Return, Exchange &amp; Refund Summary</h3>
     <ul>
       <li>Returns or size exchanges are accepted within <strong>5 days of delivery</strong> only for: (a) wrong item/size shipped, (b) verified manufacturing damage/defect upon unboxing, or (c) same-style size exchange subject to stock availability.</li>
       <li>Garments must be unused, unwashed, unaltered, with all original tags, invoice, and packaging intact. Change-of-mind returns or requests after 5 days are not eligible.</li>
@@ -110,18 +110,51 @@
 <script>
   (() => {
     const dialog = document.getElementById('LaunchTermsDialog');
-    if (!dialog) return;
-    document.addEventListener('click', (event) => {
-      const trigger = event.target.closest('[data-launch-terms-open]');
-      if (!trigger) return;
-      event.preventDefault();
+    if (!dialog?.showModal) return;
+    const header = dialog.querySelector('header');
+    const shipping = dialog.querySelector('#shipping-returns');
+    const isTopic = hash => hash === '#terms' || hash === '#shipping-returns';
+    let returnHash = '';
+    function setHash(hash) {
+      if (window.Shopify?.designMode) return;
+      const url = new URL(location.href);
+      url.hash = hash;
+      try {
+        history.replaceState(history.state, '', url);
+      } catch { /* Keep the dialog usable in restricted embeds. */ }
+    }
+    function showTopic(hash) {
       if (!dialog.open) dialog.showModal();
+      if (hash === '#shipping-returns') {
+        // Keep the first topic clear of the sticky heading on a fresh page load, too.
+        shipping.style.scrollMarginTop = (header.offsetHeight + 16) + 'px';
+        shipping.focus({ preventScroll: true });
+        dialog.scrollTop += shipping.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 16;
+      } else {
+        dialog.scrollTop = 0;
+      }
+    }
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const trigger = event.target.closest('[data-launch-terms-open]');
+      if (!trigger || !isTopic(trigger.hash)) return;
+      event.preventDefault();
+      if (!isTopic(location.hash)) returnHash = location.hash;
+      showTopic(trigger.hash);
+      setHash(trigger.hash);
     });
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
     });
-    if (window.location.hash === '#terms' && !dialog.open) {
-      dialog.showModal();
-    }
+    dialog.addEventListener('close', () => {
+      if (dialog.open) return;
+      if (isTopic(location.hash)) setHash(returnHash);
+      returnHash = '';
+    });
+    window.addEventListener('hashchange', () => {
+      if (isTopic(location.hash)) showTopic(location.hash);
+      else if (dialog.open) dialog.close();
+    });
+    if (isTopic(location.hash)) showTopic(location.hash);
   })();
 </script>

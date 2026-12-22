@@ -5,6 +5,7 @@
   @param {page} [size_guide] - Size guide, if supplied
 {% enddoc %}
 {% assign contact_url = pages.contact.url | default: routes.root_url %}
+{% assign guide_codes = 'K001,K002,K003,K005' | split: ',' %}
 <div class="launch-product-notes">
   <details>
     <summary>Fit and sizing</summary>
@@ -23,6 +24,8 @@
     <p><a href="{{ routes.root_url }}#FitGuide">Compare the fits</a></p>
     {% if size_guide.url != blank %}
       <p><a href="{{ size_guide.url }}">Size guide</a></p>
+    {% elsif request.page_type == 'product' and guide_codes contains code %}
+      <p><a href="#size-guide" aria-haspopup="dialog">View garment measurements</a></p>
     {% else %}
       <p><a data-fit-enquiry href="{{ contact_url }}?piece={{ code | url_encode }}&amp;topic=fit#Message">Contact us for garment measurements</a></p>
     {% endif %}
@@ -37,7 +40,7 @@
     {% endif %}
     {% if shop.shipping_policy.body == blank or shop.refund_policy.body == blank %}
       {% if shop.terms_of_service.body == blank %}
-        <p><a href="#terms" data-launch-terms-open data-shipping-link aria-haspopup="dialog">Read shipping and return terms</a></p>
+        <p><a href="#shipping-returns" data-launch-terms-open data-shipping-link aria-haspopup="dialog">Read shipping and return terms</a></p>
       {% endif %}
       <p><a href="{{ contact_url }}?piece={{ code | url_encode }}&amp;topic=shipping#Message">Contact us about shipping or returns</a></p>
     {% endif %}

@@ -34,7 +34,7 @@
       {% if shop.refund_policy.body != blank %}<a href="{{ shop.refund_policy.url }}">Returns</a>{% endif %}
       {% if shop.shipping_policy.body == blank or shop.refund_policy.body == blank %}
         {% if shop.terms_of_service.body == blank %}
-          <a href="#terms" data-launch-terms-open data-shipping-link aria-haspopup="dialog">Shipping &amp; returns</a>
+          <a href="#shipping-returns" data-launch-terms-open data-shipping-link aria-haspopup="dialog">Shipping &amp; returns</a>
         {% elsif pages.contact %}
           <a href="{{ pages.contact.url }}?topic=shipping#Message">Shipping &amp; returns</a>
         {% endif %}
@@ -57,7 +57,7 @@
     <div class="launch-footer__copyright">
       <span>© {{ 'now' | date: '%Y' }} KOCK KROCH</span>
       {% unless shop.terms_of_service.body != blank %}
-        <a id="terms" href="#terms" data-launch-terms-open aria-haspopup="dialog">Terms &amp; Conditions</a>
+        <a href="#terms" data-launch-terms-open aria-haspopup="dialog">Terms &amp; Conditions</a>
       {% endunless %}
       {% for policy in shop.policies %}
         {% unless policy.url == shop.shipping_policy.url or policy.url == shop.refund_policy.url or policy.body == blank %}
@@ -70,25 +70,6 @@
 {% unless shop.terms_of_service.body != blank %}
   {% render 'launch-terms' %}
 {% endunless %}
-
-{% javascript %}
-  // Reuse the merchant's dialog. Only adjust scroll position when following a help link.
-  document.addEventListener('click', event => {
-    const link = event.target.closest('[data-launch-terms-open]');
-    if (!link) return;
-    requestAnimationFrame(() => {
-      const dialog = document.getElementById('LaunchTermsDialog');
-      if (!dialog?.open) return;
-      const firstTopic = link.hasAttribute('data-shipping-link')
-        ? Array.from(dialog.querySelectorAll('h3')).find(heading => /return|shipping/i.test(heading.textContent))
-        : null;
-      const header = dialog.querySelector('header');
-      dialog.scrollTop = firstTopic && header
-        ? Math.max(0, dialog.scrollTop + firstTopic.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 16)
-        : 0;
-    });
-  });
-{% endjavascript %}
 
 {% schema %}
 {

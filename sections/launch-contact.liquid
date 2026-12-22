@@ -10,7 +10,7 @@
       <h2>Orders and returns</h2>
       <p>Include your order number if you have one.</p>
       {% if shop.terms_of_service.body == blank and shop.shipping_policy.body == blank and shop.refund_policy.body == blank %}
-        <p><a href="#terms" data-launch-terms-open data-shipping-link aria-haspopup="dialog">Shipping &amp; returns</a></p>
+        <p><a href="#shipping-returns" data-launch-terms-open data-shipping-link aria-haspopup="dialog">Shipping &amp; returns</a></p>
       {% endif %}
       {% if shop.shipping_policy.body != blank %}<a href="{{ shop.shipping_policy.url }}">Shipping policy</a>{% endif %}
       {% if shop.refund_policy.body != blank %}<a href="{{ shop.refund_policy.url }}">Returns policy</a>{% endif %}
