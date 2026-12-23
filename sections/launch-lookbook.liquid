@@ -13,7 +13,7 @@
         capture view
           render 'launch-image-view', photo: look.image
         endcapture
-        if view == 'on-him' or view == 'on-her'
+        if view != blank and view != 'front'
           assign destination = destination | append: '?look=' | append: view
         endif
       endif

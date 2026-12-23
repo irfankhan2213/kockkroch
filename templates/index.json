@@ -76,7 +76,7 @@
           "settings": {
             "code": "K001",
             "name": "Relaxed Crewneck",
-            "image": "shopify://shop_images/kk-k001-woman-studio-02.webp"
+            "image": "shopify://shop_images/kk-k001-man-studio-02.webp"
           }
         },
         "k002": {
@@ -84,7 +84,7 @@
           "settings": {
             "code": "K002",
             "name": "Relaxed Hoodie",
-            "image": "shopify://shop_images/kk-k002-man-studio-02.webp"
+            "image": "shopify://shop_images/kk-k002-man-studio-03.png"
           }
         },
         "k003": {
@@ -92,7 +92,7 @@
           "settings": {
             "code": "K003",
             "name": "Regular Hoodie",
-            "image": "shopify://shop_images/kk-k003-woman-studio-02.webp"
+            "image": "shopify://shop_images/kk-k003-man-studio-02.webp"
           }
         },
         "k005": {

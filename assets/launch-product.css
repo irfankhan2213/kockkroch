@@ -80,7 +80,7 @@
   aspect-ratio: 1;
   object-fit: cover;
 }
-.template-product [data-studio-gallery] .launch-gallery-view[data-studio-view^='on-'] img {
+.template-product [data-studio-gallery] .launch-gallery-view:is([data-studio-view='front'], [data-studio-view='on-her']) img {
   object-position: center top !important;
 }
 .template-product [data-studio-gallery] .slideshow-controls__thumbnails .launch-gallery-view[aria-selected='true'] {

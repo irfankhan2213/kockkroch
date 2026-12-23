@@ -11,20 +11,6 @@
           assign item_url = entry.url
           assign item_title = entry.title
           assign item_image = entry.featured_image
-          assign chosen_view = 'on-him'
-          if forloop.index == 2 or forloop.index == 4
-            assign chosen_view = 'on-her'
-          endif
-          for photo in entry.images
-            capture view
-              render 'launch-image-view', photo: photo
-            endcapture
-            if view == chosen_view
-              assign item_image = photo
-              assign item_url = item_url | append: '?look=' | append: chosen_view
-              break
-            endif
-          endfor
         -%}
         {% if item_url != blank %}
           <li>
