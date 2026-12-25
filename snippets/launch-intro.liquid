@@ -5,7 +5,7 @@
   <div class="launch-intro__inner">
     <span class="launch-intro__kicker">
       <span class="launch-intro__dot"></span>
-      Drop 01
+      {% if settings.launch_christmas %}Christmas Drop{% else %}Drop 01{% endif %}
     </span>
     <div class="launch-intro__mark">
       {% render 'launch-wordmark', placement: 'intro' %}

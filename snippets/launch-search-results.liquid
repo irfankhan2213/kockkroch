@@ -17,7 +17,7 @@
 {%- endcapture -%}
 <section id="ResultsList" class="launch-collection launch-shell" aria-label="Shop search">
   {% if matching_cards != blank %}
-    {% if terms == blank %}<h2 class="launch-kicker">{{ catalogue.title | escape }}</h2>{% endif %}
+    {% if terms == blank %}<h2 class="launch-kicker">{% render 'launch-drop-title', drop: catalogue %}</h2>{% endif %}
     <ul role="list" class="launch-grid">{{ matching_cards }}</ul>
   {% elsif page_matches == blank %}
     <p role="status">No pieces match “{{ terms | escape }}”. Try a style code, crewneck or hoodie.</p>

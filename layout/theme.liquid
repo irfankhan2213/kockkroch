@@ -66,7 +66,7 @@
     {{ content_for_header }}
   </head>
 
-  <body class="template-{{ request.page_type }} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+  <body class="{% if settings.launch_christmas %}kk-holiday {% endif %}template-{{ request.page_type }} page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
     {% if request.page_type == 'index' and request.design_mode == false %}
       {% render 'launch-intro' %}
     {% endif %}
@@ -77,7 +77,16 @@
     <div class="page-wrapper" id="PageTop">
       <div class="launch-band">
         <div class="launch-shell">
-          <span>Survive anywhere.</span>
+          {% if settings.launch_christmas and collections['launch-drop'].products_count > 0 %}
+            <a href="{{ collections['launch-drop'].url }}" class="kk-holiday__link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 1v22m-3-20 3 3 3-3M9 21l3-3 3 3M2.47 6.5l19.06 11m-16-13L6.8 9 2.5 10.1m19 3.8L17.2 15l1.27 4.5M2.47 17.5l19.06-11m-19 7.4L6.8 15l-1.27 4.5m12.94-15L17.2 9l4.3 1.1"/>
+              </svg>
+              Christmas Drop <span aria-hidden="true">↗</span>
+            </a>
+          {% else %}
+            <span>Survive anywhere.</span>
+          {% endif %}
           <a href="https://www.instagram.com/kockkroch/" target="_blank" rel="noopener">
             @kockkroch <span aria-hidden="true">↗</span>
           </a>

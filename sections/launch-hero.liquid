@@ -45,6 +45,13 @@
       {% render 'launch-motion', entrance: entrance, pose: pose, uid: section.id %}
     {% endif %}
 
+    {% if settings.launch_christmas %}
+      <div class="kk-holiday__props" aria-hidden="true">
+        <img class="kk-holiday__baubles" src="{{ 'kk-christmas-baubles.webp' | asset_url }}" alt="" width="380" height="480" decoding="async" fetchpriority="low">
+        <img class="kk-holiday__gifts" src="{{ 'kk-christmas-gifts.webp' | asset_url }}" alt="" width="780" height="520" decoding="async" fetchpriority="low">
+      </div>
+    {% endif %}
+
     <div class="launch-hero__intro">
       <p class="launch-kicker">{{ section.settings.label | escape }}</p>
       <p class="launch-hero__statement">{{ section.settings.statement | escape | replace: '3-thread', '3‑thread' | replace: '340 GSM', '340 GSM' }}</p>

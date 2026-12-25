@@ -35,20 +35,23 @@
 {% if show_collection %}
   <script type="module" src="{{ 'launch-views.js' | asset_url }}"></script>
   <section id="LaunchCollection" class="launch-collection launch-shell{% if related %} launch-collection--related{% endif %}" aria-labelledby="LaunchCollectionTitle-{{ section.id }}">
-    <header class="launch-section-header">
+    <header class="launch-section-header{% if settings.launch_christmas and drop.handle == 'launch-drop' and related == false %} kk-holiday__heading{% endif %}">
       <div>
         {% if collection_page %}
-          <h1 id="LaunchCollectionTitle-{{ section.id }}">{{ drop.title | default: section.settings.heading | escape }}</h1>
+          <h1 id="LaunchCollectionTitle-{{ section.id }}">{% render 'launch-drop-title', drop: drop, fallback: section.settings.heading %}</h1>
           {% if drop.description != blank %}
             <div class="launch-collection__description rte">{{ drop.description }}</div>
           {% endif %}
         {% elsif related %}
           <h2 id="LaunchCollectionTitle-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
         {% else %}
-          <h2 id="LaunchCollectionTitle-{{ section.id }}">{{ drop.title | default: section.settings.heading | escape }}</h2>
+          <h2 id="LaunchCollectionTitle-{{ section.id }}">{% render 'launch-drop-title', drop: drop, fallback: section.settings.heading %}</h2>
           {% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}
         {% endif %}
       </div>
+      {% if collection_page and settings.launch_christmas and drop.handle == 'launch-drop' %}
+        <img class="kk-holiday__collection-gift" src="{{ 'kk-christmas-gifts.webp' | asset_url }}" width="780" height="520" alt="" decoding="async" fetchpriority="low">
+      {% endif %}
       {% if can_switch %}
         <fieldset class="launch-views">
           <legend class="visually-hidden">Product view</legend>

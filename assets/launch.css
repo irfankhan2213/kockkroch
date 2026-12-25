@@ -1050,3 +1050,78 @@ html:has(.kk-terms-dialog[open]) { overflow: hidden; }
 .kk-order-privacy p { margin: 0 0 12px; }
 .kk-order-privacy p:last-child { margin-bottom: 0; }
 .kk-order-privacy a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+
+/* Christmas Drop. These decorative studio props never cover an interactive target. */
+.kk-holiday { --kk-cranberry: #841328; }
+.kk-holiday .launch-band { background: var(--kk-cranberry); }
+.kk-holiday__link svg { flex: none; margin-right: 2px; }
+.kk-holiday__link:focus-visible { outline-color: white; outline-offset: -1px; }
+.kk-holiday .launch-hero__copy .launch-button { background: var(--kk-cranberry); }
+.kk-holiday .launch-hero__copy .launch-button:hover { background: #591021; }
+.kk-holiday__props { position: absolute; inset: 0; z-index: 0; pointer-events: none; user-select: none; }
+.kk-holiday__props img {
+  position: absolute;
+  display: block;
+  height: auto;
+  max-width: none;
+  object-fit: contain;
+}
+.kk-holiday__baubles {
+  top: -1px;
+  left: 23.5%;
+  width: clamp(84px, 8.85%, 163px);
+}
+/* Feather just the transparent margins of the studio floor shadow. */
+.kk-holiday__gifts, .kk-holiday__collection-gift {
+  mask-image:
+    linear-gradient(to right, transparent 0%, black 10%, black 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 12%, black 89%, transparent 100%);
+  mask-composite: intersect;
+}
+.kk-holiday__gifts {
+  width: 20%;
+  left: 58.5%;
+  bottom: 3.2%;
+}
+.kk-holiday__heading { position: relative; }
+.kk-holiday__heading > div { min-width: 0; }
+.kk-holiday__heading :is(h1,h2) { font-size: clamp(2.35rem, 5.05vw, 5.35rem); }
+.kk-holiday__collection-gift {
+  flex: none;
+  width: clamp(110px, 11vw, 175px);
+  height: auto;
+  margin-inline-end: auto;
+  pointer-events: none;
+  user-select: none;
+}
+@media (min-width: 750px) and (max-width: 1020px) {
+  .kk-holiday__baubles { left: 28%; width: 10%; }
+  .kk-holiday__gifts { left: 58.6%; width: 17.6%; bottom: 4.9%; }
+}
+@media (max-width: 1090px) {
+  .kk-holiday__heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .kk-holiday__collection-gift {
+    position: absolute;
+    inset: -4px 0 auto auto;
+    width: min(19vw, 154px);
+  }
+  .kk-holiday__heading:has(.kk-holiday__collection-gift) > div { padding-right: min(20vw, 166px); }
+}
+@media (max-width: 749px) {
+  .kk-holiday__baubles { left: 66%; width: min(15.5%, 79px); }
+  .kk-holiday__gifts {
+    width: min(30%, calc(var(--model-height) * .344));
+    left: 66%;
+    top: calc(var(--stage-top) + var(--model-height) * .79);
+    bottom: auto;
+  }
+  .kk-holiday__heading :is(h1,h2) { font-size: clamp(1.65rem, 8.4vw, 3rem); }
+  .kk-holiday__heading:has(.kk-holiday__collection-gift) h1 { font-size: clamp(1.42rem, 7.6vw, 3rem); }
+  .kk-holiday__collection-gift { top: -2px; width: 20vw; }
+  .kk-holiday__heading .launch-collection__description { line-height: 1.45; margin-top: 7px; }
+}

@@ -10,7 +10,14 @@
   {
     "name": "Drop navigation",
     "settings": [
-      { "type": "collection", "id": "launch_nav_collection", "label": "Collection in Shop menu" }
+      { "type": "collection", "id": "launch_nav_collection", "label": "Collection in Shop menu" },
+      {
+        "type": "checkbox",
+        "id": "launch_christmas",
+        "label": "Christmas Drop",
+        "info": "Show the holiday artwork, announcement and collection name. Turn off to restore the regular storefront.",
+        "default": true
+      }
     ]
   },
   {

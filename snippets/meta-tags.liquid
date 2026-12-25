@@ -24,6 +24,12 @@
   assign brand_name = 'KOCK KROCH'
   assign og_description = page_description | default: shop.description | default: brand_name
   assign canonical = canonical_url
+  assign is_catalogue_index = false
+  if request.page_type == 'collection'
+    if collection.handle == 'frontpage' or collection.handle == 'all'
+      assign is_catalogue_index = true
+    endif
+  endif
   if request.page_type == 'collection' and template.suffix contains 'k00'
     capture selected_path
       render 'launch-piece-url', code: template.suffix
@@ -37,7 +43,7 @@
       assign page_image = selected_piece.featured_image
       assign og_description = selected_piece.description | strip_html | truncate: 155
     endif
-  elsif request.page_type == 'list-collections' or collection.handle == 'frontpage' or collection.handle == 'all'
+  elsif request.page_type == 'list-collections' or is_catalogue_index
     assign series = collections['launch-drop']
     if series != blank
       assign canonical = request.origin | append: series.url
@@ -60,6 +66,17 @@
   elsif request.page_type == 'page' and page.handle == 'contact'
     assign og_title = 'Contact | KOCK KROCH'
     assign og_description = 'Ask KOCK KROCH about fit, garment measurements, delivery, returns or an existing order.'
+  endif
+
+  if settings.launch_christmas
+    if request.page_type == 'index'
+      assign og_title = 'KOCK KROCH | Christmas Drop'
+      assign og_description = 'Shop the KOCK KROCH Christmas Drop. Explore four black fleece styles, from a relaxed crewneck to pullover and zip hoodies.'
+    elsif request.page_type == 'collection' or request.page_type == 'list-collections'
+      if collection.handle == 'launch-drop' or series.handle == 'launch-drop'
+        assign og_title = 'Christmas Drop | KOCK KROCH'
+      endif
+    endif
   endif
 
   assign page_image = page_image | default: settings.launch_share_image

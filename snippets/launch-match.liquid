@@ -35,6 +35,10 @@
         unless title contains word
           assign visible = false
         endunless
+      when 'christmas', 'xmas', 'gift', 'gifts', 'drop'
+        unless settings.launch_christmas
+          assign literal = false
+        endunless
       when 'black', 'fleece', '340', 'gsm', '340gsm', '3-thread', 'kock', 'kroch', 'kockkroch', 'fit'
         continue
       else
