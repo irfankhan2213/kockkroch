@@ -1,0 +1,46 @@
+{% doc %}
+  Prepare an enquiry about an unpriced style.
+  @param {product} [item] - Unpriced product
+{% enddoc %}
+{%- liquid
+  assign code = item.title | split: ' ' | first
+  if item != blank
+    for option in item.options_with_values
+      assign option_name = option.name | downcase
+      if option_name == 'size'
+        assign sizes = option.values
+      endif
+    endfor
+  endif
+-%}
+{% if pages.contact.url != blank %}
+  <form class="launch-enquiry" action="{{ pages.contact.url }}#Message" method="get">
+    <input type="hidden" name="piece" value="{{ code | escape }}">
+    <input type="hidden" name="topic" value="release">
+    {% if sizes.size > 0 %}
+      <fieldset>
+        <legend>Size</legend>
+        {% for size in sizes %}
+          <label>
+            <input class="visually-hidden" type="radio" name="size" value="{{ size.name | escape }}"{% unless size.available %} disabled{% endunless %}>
+            <span>{{ size.name | escape }}{% unless size.available %}<span class="visually-hidden">Unavailable</span>{% endunless %}</span>
+          </label>
+        {% endfor %}
+      </fieldset>
+    {% endif %}
+    <button type="submit" class="launch-button">Ask about this piece <span aria-hidden="true">↗</span></button>
+  </form>
+{% endif %}
+
+{% javascript %}
+  // Carry the selected size over to the fit enquiry as well as the release form.
+  document.addEventListener('change', (event) => {
+    const input = event.target;
+    if (!input.matches('.launch-enquiry input[name="size"]:checked')) return;
+    const link = input.closest('.product-information')?.querySelector('[data-fit-enquiry]');
+    if (!link) return;
+    const target = new URL(link.href);
+    target.searchParams.set('size', input.value);
+    link.href = target.pathname + target.search + target.hash;
+  });
+{% endjavascript %}

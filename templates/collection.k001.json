@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "launch-selected",
+      "settings": {
+        "product": "k001-relaxed-crewneck"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

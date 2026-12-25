@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "launch-selected",
+      "settings": {
+        "product": "k003-regular-hoodie"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

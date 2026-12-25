@@ -49,6 +49,19 @@ export class MediaGallery extends Component {
         const newMediaGallery = html.querySelector('media-gallery');
         if (!newMediaGallery) return;
 
+        // The four launch pieces share their studio gallery across sizes.
+        // Keep the selected image or playing film only for identical, ordered media.
+        if (this.hasAttribute('data-studio-gallery') && newMediaGallery.hasAttribute('data-studio-gallery')) {
+          const media = 'slideshow-slide .product-media[data-media-id]';
+          const current = Array.from(this.querySelectorAll(media));
+          const next = newMediaGallery.querySelectorAll(media);
+          if (
+            current.length > 0 &&
+            current.length === next.length &&
+            current.every((item, index) => item.getAttribute('data-media-id') === next[index]?.getAttribute('data-media-id'))
+          ) return;
+        }
+
         this.replaceWith(newMediaGallery);
       })
       .catch((error) => {

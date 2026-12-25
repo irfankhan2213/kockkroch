@@ -1,5 +1,7 @@
-
-
+{% assign launch_catalogue = settings.launch_nav_collection %}
+{% if launch_catalogue.products_count > 0 %}
+  {% render 'launch-search-results', catalogue: launch_catalogue %}
+{% else %}
 <script
   src="{{ 'results-list.js' | asset_url }}"
   type="module"
@@ -76,6 +78,8 @@
     {% endpaginate %}
   </div>
 </results-list>
+
+{% endif %}
 
 {% schema %}
 {

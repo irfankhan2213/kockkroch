@@ -1,0 +1,155 @@
+{%- liquid
+  assign desktop_sources = section.settings.film.sources | where: 'format', 'mp4' | sort: 'height'
+  assign mobile_sources = section.settings.film_mobile.sources | where: 'format', 'mp4' | sort: 'height'
+  assign desktop_video = desktop_sources | last
+  assign mobile_video = mobile_sources | last | default: desktop_video
+  assign desktop_small = desktop_sources | first
+  assign mobile_small = mobile_sources | first | default: desktop_small
+  assign teaser = section.settings.film_teaser.sources | where: 'format', 'mp4' | sort: 'height' | first
+  assign poster = section.settings.poster | default: section.settings.film.preview_image
+  assign mobile_poster = section.settings.poster_mobile | default: section.settings.film_mobile.preview_image | default: poster
+  assign drop = section.settings.collection | default: collections['launch-drop']
+  assign shop_link = '#LaunchCollection'
+  if drop.products != blank
+    assign shop_link = drop.url
+  endif
+  assign entrance = section.settings.entrance.sources | where: 'format', 'mp4' | sort: 'height'
+  assign pose = section.settings.pose.sources | where: 'format', 'mp4' | sort: 'height'
+  assign has_motion = false
+  if entrance.size > 0 and pose.size > 0 and section.settings.model_image != blank
+    assign has_motion = true
+    assign teaser = nil
+  endif
+-%}
+
+<section class="launch-hero" aria-labelledby="LaunchTitle-{{ section.id }}">
+  <div class="launch-hero__stage{% unless section.settings.model_image %} launch-hero__stage--no-model{% endunless %}{% if has_motion %} launch-hero__stage--motion{% endif %}">
+    <div class="launch-hero__wordmark">
+      <h1 id="LaunchTitle-{{ section.id }}">
+        {% if settings.launch_wordmark != blank %}
+          {% render 'launch-wordmark', wordmark: settings.launch_wordmark, label: section.settings.heading, placement: 'hero' %}
+          <span class="visually-hidden">{{ section.settings.heading | escape }}</span>
+        {% else %}
+          {{ section.settings.heading | escape }}
+        {% endif %}
+      </h1>
+    </div>
+
+    {% if section.settings.model_image %}
+      <div class="launch-hero__model"{% if has_motion %} style="--cutout: url(#StudioKey-{{ section.id }})"{% endif %}>
+        {{ section.settings.model_image | image_url: width: section.settings.model_image.width | image_tag: widths: '320, 400, 480, 640, 800, 952', sizes: '(min-width: 1200px) 375px, (min-width: 750px) 25vw, 41vw', loading: 'eager', fetchpriority: 'high' }}
+      </div>
+    {% endif %}
+
+    {% if has_motion %}
+      {% render 'launch-motion', entrance: entrance, pose: pose, uid: section.id %}
+    {% endif %}
+
+    {% if settings.launch_christmas %}
+      <div class="kk-holiday__props" aria-hidden="true">
+        <img class="kk-holiday__baubles" src="{{ 'kk-christmas-baubles.webp' | asset_url }}" alt="" width="380" height="480" decoding="async" fetchpriority="low">
+        <img class="kk-holiday__gifts" src="{{ 'kk-christmas-gifts.webp' | asset_url }}" alt="" width="780" height="520" decoding="async" fetchpriority="low">
+      </div>
+    {% endif %}
+
+    <div class="launch-hero__intro">
+      <p class="launch-kicker">{{ section.settings.label | escape }}</p>
+      <p class="launch-hero__statement">{{ section.settings.statement | escape | replace: '3-thread', '3‑thread' | replace: '340 GSM', '340 GSM' }}</p>
+    </div>
+
+    <div class="launch-hero__copy">
+      <a class="launch-button" href="{{ shop_link }}">{{ section.settings.button_label | escape }} <span aria-hidden="true">↗</span></a>
+    </div>
+
+    {% if desktop_video.url != blank %}
+      <div class="launch-hero__film" data-launch-film>
+        <a class="launch-hero__film-button" href="{% render 'launch-video-url', url: desktop_video.url %}" aria-haspopup="dialog" data-film-open>
+          <span class="launch-hero__still">
+          {% if poster != blank %}
+            <picture>
+              {% if mobile_poster != blank %}
+                <source media="(max-width: 749px)" srcset="{{ mobile_poster | image_url: width: 240 }} 240w, {{ mobile_poster | image_url: width: 360 }} 360w" sizes="135px">
+              {% endif %}
+              {{ poster | image_url: width: 640 | image_tag: widths: '150, 240, 430, 640', sizes: '(min-width: 750px) 205px, 135px', alt: '' }}
+            </picture>
+          {% endif %}
+          {% if teaser.url != blank %}
+            <video
+              class="launch-hero__teaser"
+              data-film-teaser="{% render 'launch-video-url', url: teaser.url %}"
+              muted loop playsinline preload="none" aria-hidden="true"
+            ></video>
+          {% endif %}
+          </span>
+          <span class="launch-hero__play">
+            {{ 'icon-play.svg' | inline_asset_content }}
+            Play film
+            {% if section.settings.film.duration %}
+              <span aria-hidden="true">{{ section.settings.film.duration | divided_by: 1000.0 | round }}s</span>
+            {% endif %}
+          </span>
+        </a>
+        <button
+          class="launch-hero__teaser-toggle"
+          data-film-toggle
+          data-play-label="{{ 'accessibility.play_video' | t | escape }}"
+          data-pause-label="{{ 'accessibility.pause_video' | t | escape }}"
+          aria-label="{{ 'accessibility.play_video' | t | escape }}"
+          type="button"
+          hidden
+        >
+          <span class="launch-hero__teaser-pause" aria-hidden="true">{{ 'icon-pause.svg' | inline_asset_content }}</span>
+          <span class="launch-hero__teaser-play" aria-hidden="true">{{ 'icon-play.svg' | inline_asset_content }}</span>
+        </button>
+
+        <dialog class="launch-film-dialog" aria-labelledby="LaunchFilmTitle-{{ section.id }}">
+          <header class="launch-film-dialog__header">
+            <h2 id="LaunchFilmTitle-{{ section.id }}">Survive anywhere</h2>
+            <form method="dialog">
+              <button class="launch-film-dialog__close" type="submit" autofocus>Close</button>
+            </form>
+          </header>
+          <video
+            controls
+            playsinline
+            muted
+            preload="none"
+            data-desktop="{% render 'launch-video-url', url: desktop_video.url %}"
+            data-desktop-small="{% render 'launch-video-url', url: desktop_small.url, compact: true %}"
+            data-mobile="{% render 'launch-video-url', url: mobile_video.url %}"
+            data-mobile-small="{% render 'launch-video-url', url: mobile_small.url, compact: true %}"
+            {% if poster != blank %}data-desktop-poster="{{ poster | image_url: width: 1200 }}"{% endif %}
+            {% if mobile_poster != blank %}data-mobile-poster="{{ mobile_poster | image_url: width: 720 }}"{% endif %}
+          ></video>
+          <a class="launch-film-dialog__direct" href="{% render 'launch-video-url', url: desktop_video.url %}" data-film-direct hidden>Open film</a>
+        </dialog>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if has_motion %}
+    <script type="module" async fetchpriority="high" src="{{ 'launch-motion.js' | asset_url }}"></script>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Launch campaign",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "KOCK KROCH" },
+    { "type": "text", "id": "label", "label": "Collection label", "default": "Drop 01" },
+    { "type": "text", "id": "statement", "label": "Campaign copy", "default": "Four cuts. Black 340 GSM 3-thread fleece." },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "Shop the Drop" },
+    { "type": "collection", "id": "collection", "label": "Launch collection" },
+    { "type": "image_picker", "id": "model_image", "label": "Campaign still" },
+    { "type": "video", "id": "entrance", "label": "Studio entrance — play once" },
+    { "type": "video", "id": "pose", "label": "Studio stance — repeat" },
+    { "type": "video", "id": "film", "label": "Desktop campaign film" },
+    { "type": "video", "id": "film_mobile", "label": "Mobile campaign film" },
+    { "type": "video", "id": "film_teaser", "label": "Muted hero teaser" },
+    { "type": "image_picker", "id": "poster", "label": "Desktop film poster" },
+    { "type": "image_picker", "id": "poster_mobile", "label": "Mobile film poster" }
+  ],
+  "presets": [{ "name": "Launch campaign" }]
+}
+{% endschema %}

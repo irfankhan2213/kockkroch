@@ -1,0 +1,10 @@
+{%- doc -%}
+  Seasonal storefront label. The original collection handle, products and menu URL stay the same.
+  @param {collection} [drop] - Drop collection
+  @param {string} [fallback] - Heading to use without a collection title
+{%- enddoc -%}
+{%- if settings.launch_christmas and drop.handle == 'launch-drop' -%}
+  Christmas Drop
+{%- else -%}
+  {{- drop.title | default: fallback | escape -}}
+{%- endif -%}

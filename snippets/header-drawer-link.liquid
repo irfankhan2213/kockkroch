@@ -1,0 +1,21 @@
+{% doc %}
+  Top-level drawer link for a menu item without children.
+  @param {link} link - Current menu item
+  @param {linklist} linklist - Parent navigation
+  @param {boolean} first - First item in the navigation
+{% enddoc %}
+<a
+  id="HeaderDrawer-{{ link.handle }}"
+  href="{{ link.url }}"
+  {% if link.url contains '#' %}on:click="/close"{% endif %}
+  class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element"
+  {% if link.current %}
+    aria-current="page"
+  {% endif %}
+>
+  <span class="menu-drawer__menu-item-text wrap-text">{{ link.title | escape }}</span>
+  {% if linklist.handle contains 'launch-' %}<span class="launch-drawer__arrow" aria-hidden="true">↗</span>{% endif %}
+</a>
+{% if first and linklist.handle contains 'launch-' %}
+  {% render 'launch-menu', placement: 'mobile' %}
+{% endif %}

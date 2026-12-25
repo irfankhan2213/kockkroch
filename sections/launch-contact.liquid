@@ -1,0 +1,109 @@
+<section class="kk-contact launch-shell" aria-labelledby="ContactTitle-{{ section.id }}">
+  <div class="kk-contact__intro">
+    <p class="launch-kicker">KOCK KROCH</p>
+    <h1 id="ContactTitle-{{ section.id }}">Contact</h1>
+    {% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
+    <p>Ask us about a piece, a delivery or a return.</p>
+    <div class="kk-contact__guide">
+      <h2>Fit and sizing</h2>
+      <p>Tell us the style code and size you’re considering. We can help you compare fits.</p>
+      <h2>Orders and returns</h2>
+      <p>Include your order number if you have one.</p>
+      {% if shop.terms_of_service.body == blank and shop.shipping_policy.body == blank and shop.refund_policy.body == blank %}
+        <p><a href="#shipping-returns" data-launch-terms-open data-shipping-link aria-haspopup="dialog">Shipping &amp; returns</a></p>
+      {% endif %}
+      {% if shop.shipping_policy.body != blank %}<a href="{{ shop.shipping_policy.url }}">Shipping policy</a>{% endif %}
+      {% if shop.refund_policy.body != blank %}<a href="{{ shop.refund_policy.url }}">Returns policy</a>{% endif %}
+    </div>
+    <a class="launch-text-link" href="https://www.instagram.com/kockkroch/" target="_blank" rel="noopener">@kockkroch <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="kk-contact__form" id="Message">
+    {% content_for 'block', type: 'contact-form', id: 'form' %}
+  </div>
+</section>
+
+{% javascript %}
+  // Only prefill public style codes from a product page. Preserve a shopper’s own message.
+  const parameters = new URLSearchParams(window.location.search);
+  const piece = parameters.get('piece');
+  const message = document.querySelector('.kk-contact textarea[name="contact[body]"]');
+  if (message && !message.value.trim() && /^K00[1235]$/.test(piece)) {
+    const size = parameters.get('size');
+    const detail = /^(S|M|L|XL)$/.test(size) ? ' in size ' + size : '';
+    if (parameters.get('topic') === 'checkout') message.value = 'I need help checking out with ' + piece + detail + '. ';
+    if (parameters.get('topic') === 'release') {
+      message.value = 'Could you tell me when ' + piece + detail + ' will be available?';
+    }
+    if (parameters.get('topic') === 'fit') message.value = 'Could you share the measurements for ' + piece + detail + '?';
+    if (parameters.get('topic') === 'shipping') message.value = 'I have a question about shipping or returns for ' + piece + '. ';
+  } else if (message && !message.value.trim() && !piece) {
+    if (parameters.get('topic') === 'checkout') message.value = 'I need help checking out with the pieces in my cart. ';
+    if (parameters.get('topic') === 'fit') message.value = 'Could you help me choose a size? ';
+    if (parameters.get('topic') === 'shipping') message.value = 'I have a question about shipping or returns. ';
+  }
+{% endjavascript %}
+
+{% stylesheet %}
+  .kk-contact {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1fr);
+    gap: clamp(36px, 7vw, 116px);
+    padding-block: clamp(50px, 6vw, 100px) clamp(70px, 8.5vw, 142px);
+    max-width: 1490px;
+  }
+  .kk-contact__intro h1 {
+    margin: 12px 0 20px;
+    letter-spacing: -.069em;
+    font-size: clamp(3rem, 8.25vw, 8rem);
+    font-weight: 710;
+    line-height: .95;
+    text-transform: uppercase;
+  }
+  .kk-contact__intro > p:not(.launch-kicker) {
+    max-width: 35ch;
+    margin: 0;
+    text-wrap: balance;
+    font-size: clamp(1.05rem, 1.55vw, 1.4rem);
+    line-height: 1.4;
+  }
+  .kk-contact__guide { max-width: 44ch; margin: 34px 0 0; border-top: 1px solid var(--launch-line); }
+  .kk-contact__guide h2 { font-size: 1.07rem; font-weight: 630; letter-spacing: -.02em; margin: 24px 0 6px; }
+  .kk-contact__guide p { margin: 0; color: var(--launch-muted); font-size: .97rem; line-height: 1.5; }
+  .kk-contact__guide a { display: inline-block; padding: 12px 12px 0 0; text-underline-offset: 3px; text-decoration: underline; }
+  .kk-contact .launch-text-link { margin: 25px 0 0; }
+  .kk-contact__form { scroll-margin-top: 94px; }
+  .kk-contact .contact-form__form { gap: 10px; }
+  .kk-contact .contact-form__form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  .kk-contact .contact-form__form-row label { grid-row: 1; }
+  .kk-contact label { font-weight: 560; font-size: .88rem; margin-top: 6px; }
+  .kk-contact .contact-form__input {
+    border: 1px solid #bbbcb5;
+    border-radius: 0;
+    color: var(--launch-ink);
+    padding: 14px;
+    background: #fff;
+    font-size: 1rem;
+    min-width: 0;
+  }
+  .kk-contact .contact-form__input::placeholder { opacity: 0; }
+  .kk-contact .contact-form__input--textarea { height: 9em; }
+  .kk-contact .submit-button { width: 100%; min-height: 54px; margin-top: 8px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; font-size: .82rem; }
+  @media (max-width: 749px) {
+    .kk-contact { grid-template-columns: 1fr; padding-block: 40px 54px; gap: 16px; }
+    .kk-contact__intro { display: contents; }
+    .kk-contact__intro .launch-kicker { margin: 0; }
+    .kk-contact__intro h1 { margin: 0; font-size: 15.8vw; }
+    .kk-contact__guide { order: 2; margin-top: 16px; }
+    .kk-contact .launch-text-link { order: 3; margin-top: 0; }
+  }
+  @media (max-width: 499px) {
+    .kk-contact .contact-form__form-row { grid-template-columns: 1fr; }
+    .kk-contact .contact-form__form-row label { grid-row: auto; }
+  }
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Contact KOCK KROCH",
+  "settings": []
+}
+{% endschema %}

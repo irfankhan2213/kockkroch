@@ -1,5 +1,8 @@
 
 
+{% if page.handle == 'about' %}
+  {% render 'launch-story-page' %}
+{% else %}
 {% liquid
   if section.settings.background_color != blank
     render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
@@ -27,6 +30,7 @@
   </div>
 </div>
 
+{% endif %}
 {% schema %}
 {
   "name": "t:names.page",

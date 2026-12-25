@@ -1,0 +1,9 @@
+{%- doc -%}
+  Prevent a partially priced launch style from offering a zero-cost variant.
+  @param {product} item - Product to check
+{%- enddoc -%}
+{%- if item.price_min == 0 and request.page_type == 'product' -%}
+  {%- assign code = item.title | split: ' ' | first -%}
+  {%- assign styles = 'K001,K002,K003,K005' | split: ',' -%}
+  {%- if styles contains code -%}unpriced{%- endif -%}
+{%- endif -%}

@@ -66,6 +66,11 @@
     assign compare_at_price = compare_at_price | money_with_currency
     assign price_min = price_min | money_with_currency
     assign price_max = price_max | money_with_currency
+  elsif cart.currency.iso_code == 'INR'
+    assign price = price | money_without_trailing_zeros | replace: 'Rs. ', '₹'
+    assign compare_at_price = compare_at_price | money_without_trailing_zeros | replace: 'Rs. ', '₹'
+    assign price_min = price_min | money_without_trailing_zeros | replace: 'Rs. ', '₹'
+    assign price_max = price_max | money_without_trailing_zeros | replace: 'Rs. ', '₹'
   else
     assign price = price | money
     assign compare_at_price = compare_at_price | money

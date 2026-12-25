@@ -18,6 +18,8 @@
   "
   {{ block.shopify_attributes }}
 >
+  {% assign label_style = 'visually-hidden' %}
+  {% if page.handle == 'contact' %}{% assign label_style = 'contact-form__label' %}{% endif %}
   {% assign form_id = block.id | default: section.id | prepend: 'ContactForm-' %}
   {%- form 'contact', id: form_id, class: 'contact-form__form' -%}
     <input
@@ -35,7 +37,7 @@
 
     {%- if form.errors and form_matches -%}
       <div
-        class="contact-form__error"
+        class="contact-form__error" id="ContactForm-email-error" role="alert"
         tabindex="-1"
         autofocus
       >
@@ -48,7 +50,7 @@
 
     {%- if form.posted_successfully? and form_matches -%}
       <div
-        class="contact-form__success"
+        class="contact-form__success" role="status"
         tabindex="-1"
         autofocus
       >
@@ -59,7 +61,7 @@
 
     <div class="contact-form__form-row">
       <label
-        class="visually-hidden"
+        class="{{ label_style }}"
         for="ContactForm-name"
       >
         {{- 'blocks.contact_form.name' | t -}}
@@ -70,12 +72,12 @@
         class="contact-form__input"
         autocomplete="name"
         name="contact[name]"
-        value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+        value="{% if form.name %}{{ form.name | escape }}{% elsif customer %}{{ customer.name | escape }}{% endif %}"
         placeholder="{{ 'blocks.contact_form.name' | t }}"
       >
 
       <label
-        class="visually-hidden"
+        class="{{ label_style }}"
         for="ContactForm-email"
       >
         {{- 'blocks.contact_form.email' | t -}}
@@ -89,8 +91,8 @@
         name="contact[email]"
         spellcheck="false"
         autocapitalize="off"
-        value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
-        aria-required="true"
+        value="{% if form.email %}{{ form.email | escape }}{% elsif customer %}{{ customer.email | escape }}{% endif %}"
+        aria-required="true" required
         {% if form.errors contains 'email' and form_matches %}
           aria-invalid="true"
           aria-describedby="ContactForm-email-error"
@@ -100,10 +102,10 @@
     </div>
 
     <label
-      class="visually-hidden"
+      class="{{ label_style }}"
       for="ContactForm-phone"
     >
-      {{- 'blocks.contact_form.phone' | t -}}
+      {{- 'blocks.contact_form.phone' | t -}}{% if page.handle == 'contact' %} (optional){% endif %}
     </label>
     <input
       type="tel"
@@ -111,25 +113,26 @@
       class="contact-form__input"
       autocomplete="tel"
       name="contact[phone]"
-      pattern="[0-9\-]*"
-      value="{% if form.phone %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}"
+      inputmode="tel"
+      value="{% if form.phone %}{{ form.phone | escape }}{% elsif customer %}{{ customer.phone | escape }}{% endif %}"
       placeholder="{{ 'blocks.contact_form.phone' | t }}"
     >
 
     <label
-      class="visually-hidden"
+      class="{{ label_style }}"
       for="ContactForm-body"
     >
-      {{- 'blocks.contact_form.comment' | t -}}
+      {% if page.handle == 'contact' %}Message <span aria-hidden="true">*</span>{% else %}{{- 'blocks.contact_form.comment' | t -}}{% endif %}
     </label>
     <textarea
       rows="10"
       id="ContactForm-body"
       class="contact-form__input contact-form__input--textarea"
       name="contact[body]"
+      {% if page.handle == 'contact' %}required{% endif %}
       placeholder="{{ 'blocks.contact_form.comment' | t }}"
     >
-      {{- form.body -}}
+      {{- form.body | escape -}}
     </textarea>
 
     {{ submit_button }}

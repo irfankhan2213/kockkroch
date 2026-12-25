@@ -1,0 +1,53 @@
+{% doc %}
+  Tap-to-play product film, with the actual first frame available to Safari before playback.
+  @param {video} film - Shopify product video
+{% enddoc %}
+{%- liquid
+  assign hls = film.sources | where: 'format', 'm3u8' | first
+  assign files = film.sources | where: 'format', 'mp4' | sort: 'height'
+  assign hd = files | last
+  assign fallback = files | first
+  for file in files
+    if file.height <= 720 and file.width <= 1280
+      assign fallback = file
+    endif
+  endfor
+  assign label = product.title | append: ' studio film'
+  capture stream_url
+    render 'launch-video-url', url: hls.url
+  endcapture
+  capture mp4_url
+    render 'launch-video-url', url: hd.url
+  endcapture
+  capture small_url
+    render 'launch-video-url', url: fallback.url, compact: true
+  endcapture
+-%}
+<studio-film class="studio-film{% if film.aspect_ratio > 1 %} studio-film--wide{% endif %}">
+  <video
+    width="{{ film.preview_image.width }}"
+    height="{{ film.preview_image.height }}"
+    controls
+    playsinline
+    muted
+    preload="none"
+    aria-label="{{ label | escape }}"
+    poster="{{ film.preview_image | image_url: width: 1280 }}"
+    {% if hls and hd %}data-stream="{{ stream_url }}"{% endif %}
+    {% if small_url != blank and small_url != mp4_url %}data-fallback="{{ small_url }}"{% endif %}
+  >
+    {% if hd %}
+      <source src="{{ mp4_url }}" type="video/mp4">
+    {% endif %}
+    {% if hls %}
+      <source src="{{ stream_url }}" type="application/vnd.apple.mpegurl">
+    {% endif %}
+  </video>
+  <button class="studio-film__play" type="button" aria-label="Play {{ label | escape }}" hidden>
+    {{ 'icon-play.svg' | inline_asset_content }}
+  </button>
+  <span class="studio-film__status" role="status"></span>
+  {% if hd %}
+    <a class="studio-film__download" href="{{ mp4_url }}" hidden>Open film</a>
+  {% endif %}
+</studio-film>

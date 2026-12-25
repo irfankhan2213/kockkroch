@@ -30,6 +30,7 @@ class PredictiveSearchComponent extends Component {
   #activeFetch = null;
 
   #emptyStateLoaded = false;
+  #renderedQuery = '';
 
   /**
    * Get the dialog component.
@@ -114,7 +115,7 @@ class PredictiveSearchComponent extends Component {
   #loadEmptyState() {
     if (this.#emptyStateLoaded) return;
     this.#emptyStateLoaded = true;
-    this.resetSearch(false);
+    if (!this.refs.searchInput.value) this.#resetSearch();
   }
 
   get #allResultsItems() {
@@ -182,11 +183,13 @@ class PredictiveSearchComponent extends Component {
    * @param {KeyboardEvent} event - The keyboard event.
    */
   onSearchKeyDown = (event) => {
+    if (event.defaultPrevented || event.isComposing || event.target !== this.refs.searchInput) return;
     if (event.key === 'Escape') {
       this.#resetSearch();
       return;
     }
 
+    if (event.key === 'Tab' || this.refs.searchInput.value.trim() !== this.#renderedQuery) return;
     if (!this.#allResultsItems?.length || event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       return;
     }
@@ -199,18 +202,6 @@ class PredictiveSearchComponent extends Component {
         this.#isKeyboardNavigation = true;
         event.preventDefault();
         this.#currentIndex = currentIndex < totalItems - 1 ? currentIndex + 1 : 0;
-        break;
-
-      case 'Tab':
-        if (event.shiftKey) {
-          this.#isKeyboardNavigation = true;
-          event.preventDefault();
-          this.#currentIndex = currentIndex > 0 ? currentIndex - 1 : totalItems - 1;
-        } else {
-          this.#isKeyboardNavigation = true;
-          event.preventDefault();
-          this.#currentIndex = currentIndex < totalItems - 1 ? currentIndex + 1 : 0;
-        }
         break;
 
       case 'ArrowUp':
@@ -230,10 +221,6 @@ class PredictiveSearchComponent extends Component {
         if (this.#currentIndex >= 0) {
           event.preventDefault();
           this.#currentItem?.querySelector('a')?.click();
-        } else {
-          const searchUrl = new URL(Theme.routes.search_url, location.origin);
-          searchUrl.searchParams.set('q', this.refs.searchInput.value);
-          window.location.href = searchUrl.toString();
         }
         break;
       }
@@ -282,13 +269,13 @@ class PredictiveSearchComponent extends Component {
    * Reset the current selection index and close results if the search term is empty.
    */
   search = debounce((event) => {
-    // If the input is not a text input (like using the Escape key), don't search
-    if (!event.inputType) return;
+    if (event.isComposing || !this.isConnected) return;
 
     const searchTerm = this.refs.searchInput.value.trim();
     this.#currentIndex = -1;
 
     if (!searchTerm.length) {
+      if (this.refs.resetButton.hidden) return;
       this.#resetSearch();
       return;
     }
@@ -341,11 +328,12 @@ class PredictiveSearchComponent extends Component {
           return;
         }
 
-        if (abortController.signal.aborted) {
-          deferredPromise.reject(new Error('Fetch aborted by user'));
+        if (abortController.signal.aborted || this.refs.searchInput.value.trim() !== searchTerm) {
+          deferredPromise.resolve({ totalCount: 0 });
           return;
         }
 
+        this.#renderedQuery = searchTerm;
         morph(predictiveSearchResults, resultsMarkup);
 
         this.#resetScrollPositions();
@@ -404,6 +392,7 @@ class PredictiveSearchComponent extends Component {
     const emptySectionId = 'predictive-search-empty';
 
     this.#currentIndex = -1;
+    this.#renderedQuery = '';
     searchInput.value = '';
     this.#hideResetButton();
 
@@ -441,7 +430,7 @@ class PredictiveSearchComponent extends Component {
       collectionElement.prepend(...recentlyViewedProductsHtml.children);
     }
 
-    if (abortController.signal.aborted) return;
+    if (abortController.signal.aborted || searchInput.value.trim()) return;
 
     morph(predictiveSearchResults, parsedEmptySectionMarkup);
     this.#resetScrollPositions();

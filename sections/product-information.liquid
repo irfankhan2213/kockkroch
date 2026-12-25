@@ -27,7 +27,8 @@
 {% render 'deferred-media-product-model-styles' %}
 {% render 'deferred-media-video-styles' %}
 
-{% if section.settings.enable_sticky_add_to_cart %}
+{% capture unpriced_style %}{% render 'launch-price-guard', item: closest.product %}{% endcapture %}
+{% if section.settings.enable_sticky_add_to_cart and unpriced_style == blank %}
   {% render 'fly-to-cart-styles' %}
 
   {% liquid
@@ -125,6 +126,7 @@
         type="button"
         class="sticky-add-to-cart__button add-to-cart-button button"
         ref="addToCartButton"
+        aria-label="{{ 'products.product.add_to_cart' | t | escape }}"
         on:click="/handleAddToCartClick"
         {% unless current_variant.available %}
           disabled
@@ -186,8 +188,9 @@
 {% stylesheet %}
   .sticky-add-to-cart__bar {
     position: fixed;
-    bottom: 20px;
+    bottom: max(20px, env(safe-area-inset-bottom));
     left: 50%;
+    visibility: hidden;
     opacity: 0;
     transform: translateX(-50%) translateY(calc(100% + 40px));
     z-index: calc(var(--layer-sticky) - 1); /* Below sticky header */
@@ -224,7 +227,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .sticky-add-to-cart__bar {
-      transition-property: transform, opacity, display;
+      transition-property: transform, opacity, display, visibility;
       transition-duration: 0.3s;
       transition-timing-function: var(--ease-out-quad);
       transition-behavior: allow-discrete;
@@ -232,6 +235,7 @@
   }
 
   .sticky-add-to-cart__bar[data-stuck='true'] {
+    visibility: visible;
     transform: translateX(-50%) translateY(0%);
     opacity: 1;
   }

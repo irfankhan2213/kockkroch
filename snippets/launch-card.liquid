@@ -1,0 +1,97 @@
+{% doc %}
+  Shared launch card for the homepage, collection and the other pieces on a product page.
+  @param {product} [item] - Storefront product
+  @param {boolean} [eager] - Preload the first visible product
+  @param {boolean} [pair] - Related products layout
+{% enddoc %}
+{%- liquid
+  assign url = item.url | split: '?' | first
+  assign title = item.title
+  assign front = item.featured_image
+  if item.metafields.launch.fit.value != blank
+    for photo in item.images
+      capture view
+        render 'launch-image-view', photo: photo
+      endcapture
+      case view
+        when 'front'
+          assign front = photo
+        when 'back'
+          assign back = photo
+        when 'garment'
+          assign garment = photo
+        when 'on-her'
+          assign her = photo
+        when 'detail'
+          assign detail = photo
+      endcase
+    endfor
+  endif
+  assign fit = item.metafields.launch.fit.value
+  assign code = title | split: ' ' | first
+  assign name = title
+  assign price_label = item.price | money_without_trailing_zeros
+  if cart.currency.iso_code == 'INR'
+    assign price_label = price_label | replace: 'Rs. ', '₹'
+  endif
+  if code.size == 4 and code contains 'K00'
+    assign name = title | remove_first: code | strip
+  else
+    assign code = ''
+  endif
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+  assign image_sizes = '(min-width: 1680px) 370px, (min-width: 1000px) 23vw, 46vw'
+  if pair
+    assign image_sizes = '(min-width: 1200px) 360px, (min-width: 750px) 30vw, 72vw'
+  endif
+-%}
+{% if url != blank %}
+  <li class="launch-card"
+    {% unless back %}data-no-back{% endunless %}
+    {% unless garment %}data-no-garment{% endunless %}
+    {% unless her %}data-no-her{% endunless %}
+    {% unless detail %}data-no-detail{% endunless %}
+  >
+    <a href="{{ url | strip | escape }}" class="launch-card__link" aria-label="{{ title | escape }}{% if item.price > 0 %}, {{ price_label | strip_html | escape }}{% endif %}">
+      <div class="launch-card__media">
+        {% if front %}
+          {{ front | image_url: width: 1200 | image_tag: loading: loading, widths: '320, 440, 540, 680, 800, 960, 1200', sizes: image_sizes, alt: '' }}
+          {% if back %}
+            {{ back | image_url: width: 1200 | image_tag: class: 'launch-card__back', loading: 'lazy', widths: '320, 440, 540, 680, 800, 960, 1200', sizes: image_sizes, alt: '' }}
+          {% endif %}
+          {% if garment %}
+            {{ garment | image_url: width: 1200 | image_tag: class: 'launch-card__garment', loading: 'lazy', widths: '320, 440, 540, 680, 800, 960, 1200', sizes: image_sizes, alt: '' }}
+          {% endif %}
+          {% if detail %}
+            {{ detail | image_url: width: 1200 | image_tag: class: 'launch-card__detail', loading: 'lazy', widths: '320, 440, 540, 680, 800, 960, 1200', sizes: image_sizes, alt: '' }}
+          {% endif %}
+          {% if her %}
+            {{ her | image_url: width: 1200 | image_tag: class: 'launch-card__her', loading: 'lazy', widths: '320, 440, 540, 680, 800, 960, 1200', sizes: image_sizes, alt: '' }}
+          {% endif %}
+        {% else %}
+          {{ 'product-1' | placeholder_svg_tag: 'launch-card__placeholder' }}
+        {% endif %}
+        {% if code != blank %}<span class="launch-card__code">{{ code | escape }}</span>{% endif %}
+      </div>
+      <div class="launch-card__description">
+        <div>
+          {% if fit != blank %}<p class="launch-kicker">{{ fit | escape }}</p>{% endif %}
+          {% if request.page_type == 'collection' or request.page_type == 'list-collections' or request.page_type == 'search' %}
+            <h2>{{ name | escape }}</h2>
+          {% else %}
+            <h3>{{ name | escape }}</h3>
+          {% endif %}
+        </div>
+        <span class="launch-card__price">
+          {% if item and item.available == false and item.price > 0 %}Sold out
+          {% elsif item.price > 0 %}{% if item.price_varies %}From {% endif %}{{ price_label }}
+          {% else %}<span aria-hidden="true">↗</span>
+          {% endif %}
+        </span>
+      </div>
+    </a>
+  </li>
+{% endif %}

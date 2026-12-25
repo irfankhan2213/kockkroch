@@ -242,7 +242,11 @@ export class Slideshow extends Component {
 
     const isAdjacentSlide = Math.abs(index - current) <= 1 && requestedIndex >= 0 && requestedIndex <= lastIndex;
     const { visibleSlides } = this;
-    const instant = prefersReducedMotion() || !animate;
+    // Studio thumbnails can be tapped again before an animated jump restores its slide.
+    // Keep the gallery order stable, including its video element, during direct selection.
+    const fromThumbnail = event?.target instanceof Element && Boolean(event.target.closest('.launch-gallery-view'));
+    const directStudioJump = (!isAdjacentSlide || fromThumbnail) && Boolean(this.closest('media-gallery[data-studio-gallery]'));
+    const instant = prefersReducedMotion() || !animate || directStudioJump;
 
     // If jump is more than 1 or we looped, do the placeholder + reorder trick
     if (!instant && !isAdjacentSlide && visibleSlides.length === 1) {

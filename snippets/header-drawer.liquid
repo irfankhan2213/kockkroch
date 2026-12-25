@@ -92,7 +92,7 @@
         </span>
       </button>
       <nav
-        class="menu-drawer__navigation"
+        class="menu-drawer__navigation{% if linklist.handle contains 'launch-' %} launch-drawer{% endif %}"
         style="
           {%- render 'menu-font-styles', settings: block_settings, menu_type: 'drawer' %}
           {%- render 'submenu-font-styles', settings: block_settings %}
@@ -244,16 +244,7 @@
                   {%- comment -%}
                     Simple links for links with no children (regardless of accordion setting), in menus with fewer than 3 levels of links
                   {%- endcomment -%}
-                  <a
-                    id="HeaderDrawer-{{ link.handle }}"
-                    href="{{ link.url }}"
-                    class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element"
-                    {% if link.current %}
-                      aria-current="page"
-                    {% endif %}
-                  >
-                    <span class="menu-drawer__menu-item-text wrap-text">{{ link.title | escape }}</span>
-                  </a>
+                  {% render 'header-drawer-link', link: link, linklist: linklist, first: forloop.first %}
                 {% endif %}
               </li>
             {%- endfor -%}

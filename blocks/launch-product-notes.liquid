@@ -1,0 +1,15 @@
+{% assign code = closest.product.title | split: ' ' | first %}
+<div {{ block.shopify_attributes }}>
+  {% render 'launch-fit', code: code, fit: closest.product.metafields.launch.fit.value, size_guide: block.settings.size_guide %}
+</div>
+
+{% schema %}
+{
+  "name": "Fit and store policies",
+  "tag": null,
+  "settings": [
+    { "type": "page", "id": "size_guide", "label": "Size guide page" }
+  ],
+  "presets": [{ "name": "Fit and store policies" }]
+}
+{% endschema %}
