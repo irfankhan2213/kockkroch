@@ -21,6 +21,7 @@
       {%- else -%}
         {% if fit != blank %}<p>{{ fit | escape }}.</p>{% endif %}
     {%- endcase -%}
+    <p>Check this style’s measurements before ordering. Compare them with a garment you own.</p>
     <p><a href="{{ routes.root_url }}#FitGuide">Compare the fits</a></p>
     {% if size_guide.url != blank %}
       <p><a href="{{ size_guide.url }}">Size guide</a></p>
@@ -29,6 +30,10 @@
     {% else %}
       <p><a data-fit-enquiry href="{{ contact_url }}?piece={{ code | url_encode }}&amp;topic=fit#Message">Contact us for garment measurements</a></p>
     {% endif %}
+  </details>
+  <details>
+    <summary>Wash care</summary>
+    <p>Follow the care label inside your garment. Shrinkage, fading and print wear caused by improper washing are excluded from manufacturing defect claims.</p>
   </details>
   <details>
     <summary>Shipping and returns</summary>
@@ -40,6 +45,7 @@
     {% endif %}
     {% if shop.shipping_policy.body == blank or shop.refund_policy.body == blank %}
       {% if shop.terms_of_service.body == blank %}
+        <p>Check your order when it arrives. If an item is damaged, defective or incorrect, contact us within 5 days of delivery. Record the sealed parcel, shipping label and garment inspection in one continuous unboxing video.</p>
         <p><a href="#shipping-returns" data-launch-terms-open data-shipping-link aria-haspopup="dialog">Read shipping and return terms</a></p>
       {% endif %}
       <p><a href="{{ contact_url }}?piece={{ code | url_encode }}&amp;topic=shipping#Message">Contact us about shipping or returns</a></p>

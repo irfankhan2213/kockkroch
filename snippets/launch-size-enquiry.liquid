@@ -8,7 +8,7 @@
     for option in item.options_with_values
       assign option_name = option.name | downcase
       if option_name == 'size'
-        assign sizes = option.values | map: 'name'
+        assign sizes = option.values
       endif
     endfor
   endif
@@ -19,17 +19,11 @@
     <input type="hidden" name="topic" value="release">
     {% if sizes.size > 0 %}
       <fieldset>
-        <legend>Size{% if code == 'K003' %} <small>XL unavailable</small>{% endif %}</legend>
+        <legend>Size</legend>
         {% for size in sizes %}
-          {%- liquid
-            assign unavailable = false
-            if code == 'K003' and size == 'XL'
-              assign unavailable = true
-            endif
-          -%}
           <label>
-            <input class="visually-hidden" type="radio" name="size" value="{{ size | escape }}"{% if unavailable %} disabled{% endif %}>
-            <span>{{ size | escape }}{% if unavailable %}<span class="visually-hidden">Unavailable</span>{% endif %}</span>
+            <input class="visually-hidden" type="radio" name="size" value="{{ size.name | escape }}"{% unless size.available %} disabled{% endunless %}>
+            <span>{{ size.name | escape }}{% unless size.available %}<span class="visually-hidden">Unavailable</span>{% endunless %}</span>
           </label>
         {% endfor %}
       </fieldset>

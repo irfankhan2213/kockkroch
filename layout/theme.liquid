@@ -202,7 +202,20 @@
         data-product-transition="{{ settings.transition_to_main_product }}"
         data-template="{{ template }}"
       >
-        {{ content_for_layout }}
+        {% if shop.privacy_policy.url != blank and request.path == shop.privacy_policy.url %}
+          {%- comment -%}Keep Shopify's managed text intact. Include the store's order notice on the same page, even without JS.{%- endcomment -%}
+          {%- capture notice -%}{% render 'launch-privacy' %}{%- endcapture -%}
+          {% assign policy_body = '<div class="shopify-policy__body">' %}
+          {% if content_for_layout contains policy_body %}
+            {% assign policy_with_notice = policy_body | append: notice %}
+            {{ content_for_layout | replace_first: policy_body, policy_with_notice }}
+          {% else %}
+            <div class="shopify-policy__container">{{ notice }}</div>
+            {{ content_for_layout }}
+          {% endif %}
+        {% else %}
+          {{ content_for_layout }}
+        {% endif %}
       </main>
 
       <footer>

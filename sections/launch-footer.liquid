@@ -17,8 +17,10 @@
     <nav class="launch-footer__links" aria-label="Explore KOCK KROCH">
       <strong>Explore</strong>
       {% if section.settings.menu.handle == 'launch-studio-nav' %}
-        {% for item in section.settings.menu.links offset: 1 limit: 3 %}
-          <a href="{{ item.url | escape }}">{{ item.title | escape }}</a>
+        {% for item in section.settings.menu.links offset: 1 %}
+          {% unless item.url == pages.contact.url %}
+            <a href="{{ item.url | escape }}">{{ item.title | escape }}</a>
+          {% endunless %}
         {% endfor %}
       {% else %}
         <a href="{{ routes.root_url }}#Lookbook">Lookbook</a>
